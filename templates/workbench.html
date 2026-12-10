@@ -282,11 +282,21 @@
                     <h3>Result</h3>
                     {% if output_kind == 'text' %}
                     <button type="button" id="copy-result" class="secondary-button">Copy result</button>
+                    {% else %}
+                    <div class="image-actions">
+                        <button type="button" id="copy-image"
+                                class="secondary-button">Copy image</button>
+                        <a id="save-image" class="secondary-button"
+                           href="{{ result }}"
+                           download="codephantom-{{ mode }}.{{ 'svg' if result.startswith('data:image/svg+xml') else 'png' }}">
+                            Save image
+                        </a>
+                    </div>
                     {% endif %}
                 </div>
                 {% if output_kind == 'image' %}
-                <img class="result-image" src="{{ result }}" alt="Generated result">
-                <p class="muted small">If the image does not appear, copy the data URL from the source.</p>
+                <img id="result-image" class="result-image"
+                     src="{{ result }}" alt="Generated result">
                 {% else %}
                 <pre id="result-text">{{ result }}</pre>
                 {% endif %}
@@ -344,6 +354,60 @@ if (copyButton) {
             status.textContent = "Copied to clipboard!";
         } catch {
             status.textContent = "Copy unavailable. Select the result manually.";
+        }
+
+        const copyImageButton = document.getElementById("copy-image");
+        if (copyImageButton) {
+            copyImageButton.addEventListener("click", async () => {
+                const status = document.getElementById("copy-status");
+                const source = document.getElementById("result-image");
+
+                try {
+                    if (!navigator.clipboard || !window.ClipboardItem) {
+                        throw new Error("Clipboard images are not supported.");
+                    }
+
+                    let blob;
+                    if (source.src.startsWith("data:image/svg+xml")) {
+                        const svgBlob = await (await fetch(source.src)).blob();
+                        const svgUrl = URL.createObjectURL(svgBlob);
+
+                        try {
+                            const image = await new Promise((resolve, reject) => {
+                                const loaded = new Image();
+                                loaded.onload = () => resolve(loaded);
+                                loaded.onerror = reject;
+                                loaded.src = svgUrl;
+                            });
+
+                            const canvas = document.createElement("canvas");
+                            canvas.width = image.naturalWidth;
+                            canvas.height = image.naturalHeight;
+                            canvas.getContext("2d").drawImage(image, 0, 0);
+                            blob = await new Promise((resolve, reject) => {
+                                canvas.toBlob(
+                                    value => value ? resolve(value) : reject(
+                                        new Error("Image conversion failed.")
+                                    ),
+                                    "image/png"
+                                );
+                            });
+                        } finally {
+                            URL.revokeObjectURL(svgUrl);
+                        }
+                    } else {
+                        blob = await (await fetch(source.src)).blob();
+                    }
+
+                    await navigator.clipboard.write([
+                        new ClipboardItem({"image/png": blob})
+                    ]);
+                    status.textContent = "Image copied to clipboard!";
+                } catch {
+                    status.textContent =
+                        "Image copy unavailable. Use Save image instead.";
+                }
+            });
         }
     });
 }

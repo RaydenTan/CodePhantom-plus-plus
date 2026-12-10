@@ -602,6 +602,12 @@ svg {
     font-size: 16px;
 }
 
+.image-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .output-panel pre {
     max-width: 100%;
     margin: 16px 0 0;
