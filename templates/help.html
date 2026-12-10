@@ -1,0 +1,826 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Help & Guidelines | CodePhantom</title>
+
+    <meta name="description"
+          content="The complete CodePhantom guide to encoding, decoding, cipher methods, settings, examples, and troubleshooting.">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{{ url_for('static', filename='favicon.svg') }}">
+
+    <style>
+        .help-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 32px 24px 64px;
+        }
+
+        .help-back {
+            display: inline-block;
+            margin-bottom: 24px;
+            text-decoration: none;
+        }
+
+        .help-intro {
+            margin-bottom: 32px;
+        }
+
+        .help-card {
+            margin: 24px 0;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color, #333333);
+            background: var(--card-bg, transparent);
+        }
+
+        .help-card h2 {
+            margin-top: 0;
+        }
+
+        .help-card h3 {
+            margin-top: 22px;
+        }
+
+        .help-card li {
+            margin-bottom: 10px;
+            line-height: 1.7;
+        }
+
+        .help-card p {
+            line-height: 1.7;
+        }
+
+        .help-toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .help-toc a {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color, #555555);
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .help-toc a:hover {
+            text-decoration: underline;
+        }
+
+        .method-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .method-item {
+            padding: 16px;
+            border: 1px solid var(--border-color, #444444);
+            border-radius: 12px;
+        }
+
+        .method-item h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .method-item p {
+            margin-bottom: 8px;
+        }
+
+        .help-container code {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .help-note {
+            padding: 14px 16px;
+            border-left: 4px solid var(--accent-color, #8b5cf6);
+            border-radius: 6px;
+            background: var(--card-bg, transparent);
+        }
+
+        .help-table-wrap {
+            overflow-x: auto;
+        }
+
+        .help-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .help-table th,
+        .help-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color, #444444);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .help-table th {
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+            .help-container {
+                padding: 20px 16px 40px;
+            }
+
+            .help-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="help-container">
+
+        <a class="help-back" href="{{ url_for('home') }}">
+            ← Back to CodePhantom
+        </a>
+
+        <header class="help-intro">
+            <p class="eyebrow">COMPLETE USER GUIDE</p>
+            <h1>Help & Guidelines</h1>
+
+            <p>
+                Welcome to CodePhantom! This guide explains how to use
+                the encoding and decoding tools, configure their settings,
+                understand the 25 available methods, and troubleshoot
+                common problems.
+            </p>
+
+            <p>
+                Whether you are exploring classic ciphers or converting
+                text into different data formats, start here.
+            </p>
+
+            <nav class="help-toc" aria-label="Help guide sections">
+                <a href="#quick-start">Quick Start</a>
+                <a href="#encoding">Encoding</a>
+                <a href="#decoding">Decoding</a>
+                <a href="#methods">Tool Families</a>
+                <a href="#settings-guide">Settings</a>
+                <a href="#troubleshooting">Troubleshooting</a>
+                <a href="#security">Security</a>
+            </nav>
+        </header>
+
+        <!-- QUICK START -->
+
+        <section class="settings-card help-card" id="quick-start">
+            <h2>1. Quick Start</h2>
+
+            <h3>To encode a message</h3>
+            <ol>
+                <li>Open the Encode page.</li>
+                <li>Choose a tool family: classic, web, visual, steganography, or geo.</li>
+                <li>Select a tool and enter your original message.</li>
+                <li>Fill in any additional settings the method requires.</li>
+                <li>Press Encode.</li>
+                <li>Read the result and use the copy button if available.</li>
+            </ol>
+
+            <h3>To decode a message</h3>
+            <ol>
+                <li>Open Decode.</li>
+                <li>Choose the matching tool family and tool.</li>
+                <li>Paste the encoded or encrypted message.</li>
+                <li>Select the method originally used to encode it.</li>
+                <li>Enter the same key or compatible settings, if required.</li>
+                <li>Press Decode to obtain the decoded output.</li>
+            </ol>
+
+            <p class="help-note">
+                <strong>Important:</strong> CodePhantom does not automatically
+                identify every encoding or cipher. Choose the correct method
+                and settings to get the expected result.
+            </p>
+        </section>
+
+        <!-- ENCODING -->
+
+        <section class="settings-card help-card" id="encoding">
+            <h2>2. How Encoding Works</h2>
+
+            <p>
+                Encoding transforms a message into another representation.
+                Some methods change the characters, some convert the message
+                into a different data format, and some use a key or numerical
+                settings.
+            </p>
+
+            <h3>Example: Base64</h3>
+            <p>
+                Original message:
+                <code>Hello</code>
+            </p>
+            <p>
+                Base64 result:
+                <code>SGVsbG8=</code>
+            </p>
+
+            <h3>Example: Caesar cipher</h3>
+            <p>
+                Original message:
+                <code>ABC</code>
+            </p>
+            <p>
+                With a shift of 3:
+                <code>DEF</code>
+            </p>
+
+            <h3>Tips for encoding</h3>
+            <ul>
+                <li>Choose a method before processing your message.</li>
+                <li>Keep a record of the method and settings you used.</li>
+                <li>For keyed methods, save the key somewhere safe.</li>
+                <li>Check whether the method preserves spaces, punctuation,
+                    and letter case.</li>
+                <li>Some classical ciphers are lossy or have limited
+                    character support.</li>
+            </ul>
+        </section>
+
+        <!-- DECODING -->
+
+        <section class="settings-card help-card" id="decoding">
+            <h2>3. How Decoding Works</h2>
+
+            <p>
+                Decoding reverses an encoding or cipher operation when
+                the correct method and settings are supplied.
+            </p>
+
+            <h3>Before decoding, check these details</h3>
+            <ul>
+                <li><strong>Method:</strong> Is the selected format correct?</li>
+                <li><strong>Key:</strong> Does the method require a key?</li>
+                <li><strong>Numbers:</strong> Does the original method use
+                    a shift, rail count, or other numerical setting?</li>
+                <li><strong>Formatting:</strong> Are spaces and separators
+                    still present where required?</li>
+                <li><strong>Character support:</strong> Does the method
+                    support the characters in your message?</li>
+            </ul>
+
+            <p class="help-note">
+                If the output looks incorrect, do not assume that the
+                original message is corrupted. First verify the method,
+                key, settings, and input format.
+            </p>
+        </section>
+
+        <!-- ALL METHODS -->
+
+        <section class="settings-card help-card" id="methods">
+            <h2>4. Tool Families and Core Methods</h2>
+
+            <p>
+                The workbench groups tools by purpose. Classic ciphers,
+                computer and web encodings, visual codes, steganography,
+                and location formats are available from the Encode or Decode
+                landing page. The descriptions below cover the original
+                core text methods.
+            </p>
+
+            <div class="method-list">
+
+                <article class="method-item">
+                    <h3>1. Morse Code</h3>
+                    <p>
+                        Represents supported letters and numbers using
+                        dots and dashes.
+                    </p>
+                    <p><strong>Example:</strong> <code>SOS</code> becomes
+                        <code>... --- ...</code>.</p>
+                    <p><strong>Check:</strong> Keep the spaces between
+                        encoded characters.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>2. Binary UTF-8</h3>
+                    <p>
+                        Converts the message's UTF-8 bytes into groups
+                        of binary digits.
+                    </p>
+                    <p><strong>Example:</strong> <code>A</code> becomes
+                        <code>01000001</code>.</p>
+                    <p><strong>Check:</strong> Preserve complete byte
+                        groups and their order.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>3. Base64</h3>
+                    <p>
+                        Represents bytes using a set of 64 characters.
+                        It is commonly used to transport data as text.
+                    </p>
+                    <p><strong>Example:</strong> <code>Hello</code> becomes
+                        <code>SGVsbG8=</code>.</p>
+                    <p><strong>Check:</strong> Avoid missing or altered
+                        characters.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>4. Hexadecimal</h3>
+                    <p>
+                        Represents data using hexadecimal digits
+                        from 0–9 and A–F.
+                    </p>
+                    <p><strong>Example:</strong> The ASCII byte for
+                        <code>A</code> is <code>41</code>.</p>
+                    <p><strong>Check:</strong> Follow the exact byte
+                        grouping expected by the decoder.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>5. Caesar Cipher</h3>
+                    <p>
+                        Shifts letters through the alphabet by a chosen
+                        number of positions.
+                    </p>
+                    <p><strong>Example:</strong> <code>ABC</code> with
+                        shift 3 becomes <code>DEF</code>.</p>
+                    <p><strong>Setting:</strong> Shift value.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>6. ROT13</h3>
+                    <p>
+                        Substitutes each Latin letter with the letter
+                        13 positions away.
+                    </p>
+                    <p><strong>Example:</strong> <code>HELLO</code>
+                        becomes <code>URYYB</code>.</p>
+                    <p><strong>Check:</strong> ROT13 reverses itself
+                        when applied a second time.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>7. ASCII / Unicode Code Points</h3>
+                    <p>
+                        Represents characters as their numerical
+                        code points.
+                    </p>
+                    <p><strong>Example:</strong> <code>A</code> has
+                        Unicode code point <code>65</code>.</p>
+                    <p><strong>Check:</strong> Follow the decoder's
+                        expected number separator.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>8. URL Encoding</h3>
+                    <p>
+                        Escapes characters so text can be represented
+                        safely within a URL component.
+                    </p>
+                    <p><strong>Example:</strong> A space may appear as
+                        <code>%20</code>.</p>
+                    <p><strong>Check:</strong> Percent escapes must be
+                        complete and valid.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>9. HTML Entities</h3>
+                    <p>
+                        Represents certain characters using HTML
+                        character references.
+                    </p>
+                    <p><strong>Example:</strong> <code>&amp;</code>
+                        may be represented as <code>&amp;amp;</code>
+                        in HTML source.</p>
+                    <p><strong>Check:</strong> The number of encoding
+                        and decoding passes matters.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>10. Vigenère Cipher</h3>
+                    <p>
+                        Uses a repeating alphabetic key to determine
+                        letter shifts.
+                    </p>
+                    <p><strong>Example:</strong> <code>DOG</code>
+                        with key <code>KEY</code> becomes
+                        <code>NSE</code>.</p>
+                    <p><strong>Setting:</strong> The correct key.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>11. Bacon's Cipher</h3>
+                    <p>
+                        Encodes letters using groups of five symbols,
+                        traditionally A and B.
+                    </p>
+                    <p><strong>Example:</strong> The letter A is
+                        commonly represented as <code>AAAAA</code>.</p>
+                    <p><strong>Check:</strong> Use the expected group
+                        separators. Some alphabet variants merge
+                        I/J and U/V, which can lose information.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>12. NATO Phonetic Alphabet</h3>
+                    <p>
+                        Represents letters with spoken words such as
+                        Alpha, Bravo, and Charlie.
+                    </p>
+                    <p><strong>Example:</strong> <code>ABC</code> becomes
+                        <code>Alpha Bravo Charlie</code>.</p>
+                    <p><strong>Check:</strong> Words and separators must
+                        match the decoder's expected format.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>13. Atbash</h3>
+                    <p>
+                        Reverses the alphabet, mapping A to Z, B to Y,
+                        and so on.
+                    </p>
+                    <p><strong>Example:</strong> <code>ABC</code>
+                        becomes <code>ZYX</code>.</p>
+                    <p><strong>Check:</strong> Atbash is self-inverse.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>14. A1Z26</h3>
+                    <p>
+                        Represents letters as numbers from 1 to 26.
+                    </p>
+                    <p><strong>Example:</strong> <code>ABC</code>
+                        becomes <code>1 2 3</code>.</p>
+                    <p><strong>Check:</strong> Number separators are
+                        important for correct decoding.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>15. Rail Fence Cipher</h3>
+                    <p>
+                        Writes text in a zigzag pattern across a
+                        chosen number of rails, then reads the rows.
+                    </p>
+                    <p><strong>Setting:</strong> Number of rails.</p>
+                    <p><strong>Check:</strong> Use the same rail count
+                        when decoding.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>16. Affine Cipher</h3>
+                    <p>
+                        Uses a mathematical transformation to
+                        substitute letters in the alphabet.
+                    </p>
+                    <p><strong>Settings:</strong> Multiplication value
+                        <code>a</code> and offset <code>b</code>.</p>
+                    <p><strong>Check:</strong> The value of
+                        <code>a</code> must be invertible modulo 26.
+                        For this alphabet, <code>a</code> and 26 must
+                        be coprime.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>17. Keyboard Shift</h3>
+                    <p>
+                        Replaces characters with neighboring characters
+                        on the configured keyboard rows.
+                    </p>
+                    <p><strong>Setting:</strong> Direction of the shift.</p>
+                    <p><strong>Check:</strong> Use the same keyboard
+                        layout and the corresponding reverse direction
+                        for decoding.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>18. Tap Code</h3>
+                    <p>
+                        Represents letters using coordinates in a
+                        traditional 5-by-5 grid tapped as two counts.
+                    </p>
+                    <p><strong>Check:</strong> Grid conventions and
+                        letter-merging rules can vary.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>19. Scytale Cipher</h3>
+                    <p>
+                        Rearranges characters according to a
+                        column-based transposition pattern.
+                    </p>
+                    <p><strong>Setting:</strong> Number of columns.</p>
+                    <p><strong>Check:</strong> Use the same column
+                        count and preserve all characters.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>20. Beaufort Cipher</h3>
+                    <p>
+                        A keyed substitution cipher related to
+                        Vigenère, using a different letter calculation.
+                    </p>
+                    <p><strong>Setting:</strong> The correct key.</p>
+                    <p><strong>Check:</strong> Beaufort is reciprocal
+                        under the same key and alphabet convention.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>21. Reverse Text</h3>
+                    <p>
+                        Reverses the order of characters in a message.
+                    </p>
+                    <p><strong>Example:</strong> <code>HELLO</code>
+                        becomes <code>OLLEH</code>.</p>
+                    <p><strong>Check:</strong> This is a simple
+                        transformation, not secure encryption.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>22. Base32</h3>
+                    <p>
+                        Represents bytes using a Base32 alphabet,
+                        often containing letters A–Z and digits 2–7.
+                    </p>
+                    <p><strong>Check:</strong> Preserve the encoded
+                        data and any required padding.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>23. Base85</h3>
+                    <p>
+                        Represents binary data using a larger
+                        printable-character alphabet than Base64.
+                    </p>
+                    <p><strong>Check:</strong> Use the same Base85
+                        variant for encoding and decoding.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>24. Quoted-Printable</h3>
+                    <p>
+                        Represents bytes using printable characters
+                        and escape sequences such as <code>=XX</code>.
+                    </p>
+                    <p><strong>Check:</strong> Preserve escape sequences
+                        and any line formatting required by the input.</p>
+                </article>
+
+                <article class="method-item">
+                    <h3>25. ROT47</h3>
+                    <p>
+                        Rotates printable ASCII characters through
+                        a range of 94 characters.
+                    </p>
+                    <p><strong>Example:</strong> <code>ABC</code>
+                        becomes <code>PQR</code>.</p>
+                    <p><strong>Check:</strong> ROT47 is self-inverse
+                        for supported characters.</p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+
+        <section class="settings-card help-card" id="settings-guide">
+            <h2>5. Understanding the Settings</h2>
+
+            <div class="help-table-wrap">
+                <table class="help-table">
+                    <thead>
+                        <tr>
+                            <th>Setting</th>
+                            <th>Used by</th>
+                            <th>What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Key</td>
+                            <td>Vigenère, Beaufort</td>
+                            <td>Enter the same key used during encoding.</td>
+                        </tr>
+                        <tr>
+                            <td>Shift</td>
+                            <td>Caesar</td>
+                            <td>Use the same shift amount.</td>
+                        </tr>
+                        <tr>
+                            <td>Rails</td>
+                            <td>Rail Fence</td>
+                            <td>Use the original number of rails.</td>
+                        </tr>
+                        <tr>
+                            <td>A and B</td>
+                            <td>Affine</td>
+                            <td>Use the original valid parameter values.</td>
+                        </tr>
+                        <tr>
+                            <td>Direction</td>
+                            <td>Keyboard Shift</td>
+                            <td>Use the direction corresponding to the original shift and its reverse for decoding.</td>
+                        </tr>
+                        <tr>
+                            <td>Columns</td>
+                            <td>Scytale</td>
+                            <td>Use the same column count.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                CodePhantom supplies default numerical values for some
+                settings. A default is not necessarily the value used
+                to create a message you received.
+            </p>
+
+            <p class="help-note">
+                If a keyed or parameter-based method produces unexpected
+                output, check the original settings before trying to
+                change the message itself.
+            </p>
+        </section>
+
+        <!-- TROUBLESHOOTING -->
+
+        <section class="settings-card help-card" id="troubleshooting">
+            <h2>6. Common Problems and Solutions</h2>
+
+            <h3>The decoded result is incorrect</h3>
+            <ul>
+                <li>Confirm that you selected the original method.</li>
+                <li>Verify the key, shift, rails, columns, or other settings.</li>
+                <li>Check whether the method changes letter case or
+                    handles punctuation differently.</li>
+                <li>Make sure separators have not been removed.</li>
+            </ul>
+
+            <h3>Invalid Base64, Base32, or Base85 input</h3>
+            <ul>
+                <li>Check for missing or extra characters.</li>
+                <li>Make sure the input uses the expected encoding variant.</li>
+                <li>Copy the complete encoded result, including required
+                    padding where applicable.</li>
+            </ul>
+
+            <h3>Binary decoding fails</h3>
+            <ul>
+                <li>Use only the expected binary digits.</li>
+                <li>For byte-oriented binary, check that each byte has
+                    eight bits.</li>
+                <li>Preserve byte order and any expected separators.</li>
+            </ul>
+
+            <h3>Vigenère or Beaufort gives the wrong output</h3>
+            <ul>
+                <li>Confirm the spelling of the key.</li>
+                <li>Check whether the implementation expects alphabetic
+                    key characters.</li>
+                <li>Use the same key and compatible alphabet convention
+                    during decoding.</li>
+            </ul>
+
+            <h3>Affine decoding fails</h3>
+            <ul>
+                <li>Check that the multiplication value is valid.</li>
+                <li>For the standard 26-letter alphabet, the value of
+                    <code>a</code> must be coprime with 26.</li>
+                <li>Use the same <code>a</code> and <code>b</code>
+                    values used during encoding.</li>
+            </ul>
+
+            <h3>Morse, NATO, A1Z26, or Tap Code is ambiguous</h3>
+            <ul>
+                <li>Restore spaces or delimiters between encoded units.</li>
+                <li>Follow the format expected by CodePhantom's decoder.</li>
+                <li>Remember that some codes use special conventions for
+                    spaces or merged letters.</li>
+            </ul>
+
+            <h3>The output is empty</h3>
+            <ul>
+                <li>Check whether the input message was empty.</li>
+                <li>Check whether the selected method permits an empty
+                    result for that input.</li>
+                <li>Verify that the form was submitted with the correct
+                    action and method.</li>
+            </ul>
+
+            <h3>Still stuck?</h3>
+            <p>
+                Open the
+                <a href="{{ url_for('feedback') }}">Feedback page</a>
+                and report the issue. Include the method, the settings
+                used, and a short example that does not contain private
+                information.
+            </p>
+        </section>
+
+        <!-- SECURITY -->
+
+        <section class="settings-card help-card" id="security">
+            <h2>7. Security and Privacy</h2>
+
+            <p>
+                CodePhantom is an educational tool for exploring text
+                transformations, data encodings, and classical ciphers.
+            </p>
+
+            <ul>
+                <li><strong>Encoding is not encryption.</strong> Base64,
+                    hexadecimal, binary, URL encoding, and similar formats
+                    do not protect a secret by themselves.</li>
+                <li><strong>Classical ciphers are not modern security.</strong>
+                    Caesar, Atbash, Rail Fence, and similar methods are
+                    useful for learning, but should not be used to protect
+                    sensitive information.</li>
+                <li><strong>Keys matter.</strong> Key-based methods need
+                    compatible keys and settings to decode correctly.</li>
+                <li><strong>A successful result does not prove security.</strong>
+                    Readable output only shows that a transformation
+                    produced a result.</li>
+                <li><strong>Avoid sharing sensitive data.</strong> Do not
+                    submit passwords, private keys, financial information,
+                    or confidential messages to a learning tool.</li>
+            </ul>
+        </section>
+
+        <!-- FAQ -->
+
+        <section class="settings-card help-card" id="faq">
+            <h2>8. Frequently Asked Questions</h2>
+
+            <h3>Can CodePhantom automatically detect a message's format?</h3>
+            <p>
+                Do not rely on automatic detection. Select the method
+                you believe was used and verify the result.
+            </p>
+
+            <h3>Can every method handle emojis and all Unicode characters?</h3>
+            <p>
+                No. Character support depends on the method and its
+                implementation. Byte-oriented encodings can represent
+                Unicode text when the correct character encoding is used,
+                while classical alphabet ciphers often support a much
+                smaller character set.
+            </p>
+
+            <h3>Why do some decoded letters differ from the original?</h3>
+            <p>
+                Some methods use merged letters or restricted alphabets.
+                If a method maps multiple original characters to the same
+                encoded representation, the original distinction may
+                not be recoverable.
+            </p>
+
+            <h3>Is CodePhantom a secure encryption service?</h3>
+            <p>
+                No. It is intended for learning and experimenting with
+                encoding formats and classical ciphers, not for protecting
+                confidential information.
+            </p>
+
+            <h3>Where can I report a bug or suggest a feature?</h3>
+            <p>
+                Visit the
+                <a href="{{ url_for('feedback') }}">Feedback page</a>
+                to submit your comments.
+            </p>
+        </section>
+
+        <footer class="help-card">
+            <h2>Keep Exploring</h2>
+            <p>
+                Try different methods, compare their outputs, and learn
+                how each transformation works. Always keep track of the
+                method and settings so you can reproduce your results.
+            </p>
+
+            <p>
+                <a href="{{ url_for('home', page='encode') }}">Go to Encode</a>
+                &nbsp;|&nbsp;
+                <a href="{{ url_for('home', page='decode') }}">Go to Decode</a>
+                &nbsp;|&nbsp;
+                <a href="{{ url_for('settings') }}">Settings</a>
+                &nbsp;|&nbsp;
+                <a href="{{ url_for('feedback') }}">Feedback</a>
+            </p>
+
+            <p><small>CodePhantom — Explore codes, one message at a time.</small></p>
+        </footer>
+
+    </main>
+</body>
+</html>
+```

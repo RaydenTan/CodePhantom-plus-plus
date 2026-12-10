@@ -1,0 +1,9 @@
+Flask
+gunicorn
+Pillow
+qrcode
+python-barcode
+pystrich
+opencv-python-headless
+zxing-cpp
+cryptography

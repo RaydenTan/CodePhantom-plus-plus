@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Settings | CodePhantom</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/svg+xml"
+      href="{{ url_for('static', filename='favicon.svg') }}">
+
+
+    <style>
+        .settings-page {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 35px clamp(18px, 4vw, 45px);
+        }
+
+        .settings-back {
+            display: inline-block;
+            margin-bottom: 30px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .settings-page h1 {
+            margin: 8px 0;
+            font-size: clamp(28px, 4vw, 38px);
+        }
+
+        .settings-description {
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .settings-card {
+            margin: 18px 0;
+            padding: 24px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+        }
+
+        .settings-card h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .settings-card p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .settings-card label {
+            display: block;
+            margin: 18px 0 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .settings-card select {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            padding: 12px;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font: inherit;
+        }
+
+        .settings-card select:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .settings-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #settings-status {
+            margin: 0;
+        }
+
+        body.env-sketchbook {
+            background-image:
+                linear-gradient(#9aa9bd20 1px, transparent 1px),
+                linear-gradient(90deg, #9aa9bd20 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        body.env-code-studio {
+            font-family: Consolas, "Courier New", monospace;
+        }
+
+        body.env-blueprint {
+            background-image:
+                linear-gradient(#6686d820 1px, transparent 1px),
+                linear-gradient(90deg, #6686d820 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        body.env-mystery-files .settings-card {
+            border-style: dashed;
+        }
+
+        body.env-star-map {
+            background-image:
+                radial-gradient(#6686d830 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        @media (max-width: 600px) {
+            .settings-page {
+                padding: 24px 16px;
+            }
+
+            .settings-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="settings-page">
+
+        <a class="settings-back"
+           href="{{ url_for('home', page='home') }}">
+            ← Back to CodePhantom
+        </a>
+
+        <p class="eyebrow">PERSONALIZE YOUR WORKSPACE</p>
+
+        <h1>Settings ⚙️</h1>
+
+        <p class="settings-description">
+            Make CodePhantom feel like your own workspace.
+            Your preferences are saved in this browser.
+        </p>
+
+        <section class="settings-card">
+            <h2>☀️ Appearance</h2>
+            <p>Choose the brightness that's comfortable for you.</p>
+
+            <label for="brightness">Display mode</label>
+
+            <select id="brightness">
+                <option value="dark">Nightfall — Dark mode</option>
+                <option value="day">Daylight — Light mode</option>
+            </select>
+        </section>
+
+        <section class="settings-card">
+            <h2>🎨 Accent colour</h2>
+            <p>Choose the highlight colour used throughout the app.</p>
+
+            <label for="accent">Your accent</label>
+
+            <select id="accent">
+                <option value="blue">Soft blue</option>
+                <option value="teal">Muted teal</option>
+                <option value="purple">Soft purple</option>
+                <option value="green">Sage green</option>
+            </select>
+        </section>
+
+        <section class="settings-card">
+            <h2>🌌 Background environment</h2>
+            <p>Choose the atmosphere for your CodePhantom workspace.</p>
+
+            <label for="environment">Environment</label>
+
+            <select id="environment">
+                <option value="plain">Classic</option>
+                <option value="sketchbook">Sketchbook</option>
+                <option value="code-studio">Code Studio</option>
+                <option value="blueprint">Blueprint Lab</option>
+                <option value="mystery-files">Mystery Files</option>
+                <option value="star-map">Star Map</option>
+            </select>
+        </section>
+
+        <section class="settings-card">
+            <h2>↻ Reset preferences</h2>
+            <p>Restore the default appearance and background.</p>
+
+            <div class="settings-actions">
+                <button type="button"
+                        class="secondary-button"
+                        id="reset-settings">
+                    Reset to defaults
+                </button>
+
+                <p id="settings-status" role="status" aria-live="polite">
+                    Your preferences are ready.
+                </p>
+            </div>
+        </section>
+
+        <footer>
+            CodePhantom <span>•</span> v0.5
+        </footer>
+
+    </main>
+
+    <script>
+        const brightness = document.getElementById("brightness");
+        const accent = document.getElementById("accent");
+        const environment = document.getElementById("environment");
+        const status = document.getElementById("settings-status");
+        const resetButton = document.getElementById("reset-settings");
+
+        const accents = {
+            blue: ["#6686d8", "102, 134, 216"],
+            teal: ["#4e9b96", "78, 155, 150"],
+            purple: ["#8c78c6", "140, 120, 198"],
+            green: ["#759779", "117, 151, 121"]
+        };
+
+        const environmentClasses = [
+            "env-classic",
+            "env-sketchbook",
+            "env-code-studio",
+            "env-blueprint",
+            "env-mystery-files",
+            "env-star-map"
+        ];
+
+        function applySettings(showStatus = true) {
+            const body = document.body;
+
+            // Apply brightness.
+            body.classList.toggle(
+                "day-mode",
+                brightness.value === "day"
+            );
+
+            // Apply accent colour.
+            const selected = accents[accent.value] || accents.blue;
+
+            document.documentElement.style.setProperty(
+                "--accent", selected[0]
+            );
+
+            document.documentElement.style.setProperty(
+                "--accent-rgb", selected[1]
+            );
+
+            // Apply background environment.
+            body.classList.remove(...environmentClasses);
+
+            const selectedEnvironment =
+                environment.value === "plain"
+                    ? "env-classic"
+                    : "env-" + environment.value;
+
+            body.classList.add(
+                environmentClasses.includes(selectedEnvironment)
+                    ? selectedEnvironment
+                    : "env-classic"
+            );
+
+            // Save preferences.
+            localStorage.setItem("cp-brightness", brightness.value);
+            localStorage.setItem("cp-accent", accent.value);
+            localStorage.setItem("cp-environment", environment.value);
+
+            if (showStatus) {
+                status.textContent = "✓ Settings saved!";
+            }
+        }
+
+        // Load previously saved preferences.
+        brightness.value =
+            localStorage.getItem("cp-brightness") || "dark";
+
+        accent.value =
+            localStorage.getItem("cp-accent") || "blue";
+
+        environment.value =
+            localStorage.getItem("cp-environment") || "plain";
+
+        // Save and apply every change.
+        brightness.addEventListener("change", () => applySettings());
+        accent.addEventListener("change", () => applySettings());
+        environment.addEventListener("change", () => applySettings());
+
+        // Restore defaults.
+        resetButton.addEventListener("click", () => {
+            brightness.value = "dark";
+            accent.value = "blue";
+            environment.value = "plain";
+
+            applySettings();
+            status.textContent = "Defaults restored!";
+        });
+
+        // Apply settings immediately when the page opens.
+        applySettings(false);
+        status.textContent = "Your preferences are loaded.";
+    </script>
+</body>
+</html>

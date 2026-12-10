@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback | CodePhantom</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/svg+xml"
+      href="{{ url_for('static', filename='favicon.svg') }}">
+
+</head>
+<body>
+    <main style="max-width:700px;margin:40px auto;padding:24px;">
+        <a href="{{ url_for('home') }}">← Back to CodePhantom</a>
+        <p class="eyebrow">HELP US IMPROVE</p>
+        <h1>Feedback</h1>
+        <p>Found a bug, have an idea, or want to suggest a new cipher?</p>
+
+        <section class="settings-card">
+            <h2>Share your thoughts</h2>
+            <p>Your feedback can help shape the next version of CodePhantom.</p>
+
+            {% if google_form_url %}
+                <a href="{{ google_form_url }}" target="_blank"
+                   rel="noopener noreferrer">
+                    Open feedback form ↗
+                </a>
+            {% else %}
+                <p><strong>Feedback form coming soon!</strong></p>
+                <p>The Google Form link will appear here once it's configured.</p>
+            {% endif %}
+        </section>
+
+        <section class="settings-card">
+            <h2>What can you report?</h2>
+            <ul>
+                <li>A bug or error</li>
+                <li>A design or accessibility suggestion</li>
+                <li>A new cipher or feature idea</li>
+                <li>General feedback about your experience</li>
+            </ul>
+            <p>Please don't include passwords or other private information in feedback.</p>
+        </section>
+    </main>
+</body>
+</html>
