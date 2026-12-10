@@ -134,7 +134,7 @@ def encode(mode, upload, message):
     if mode == "image_metadata":
         image = Image.open(upload.stream).convert("RGBA")
         info = PngImagePlugin.PngInfo()
-        info.add_text("CodePhantom", message)
+        info.add_text("CodePhantom++", message)
         output = io.BytesIO()
         image.save(output, format="PNG", pnginfo=info)
         return _data_uri(output.getvalue(), "image/png")
@@ -153,9 +153,9 @@ def decode(mode, upload):
         return _extract_image_lsb(Image.open(upload.stream))
     if mode == "image_metadata":
         image = Image.open(upload.stream)
-        value = image.info.get("CodePhantom")
+        value = image.info.get("CodePhantom++") or image.info.get("CodePhantom")
         if not value:
-            raise ValueError("No CodePhantom metadata was found in the PNG.")
+            raise ValueError("No CodePhantom++ metadata was found in the PNG.")
         return value
     if mode == "audio_lsb":
         return _extract_audio_lsb(upload)
