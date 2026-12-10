@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friend Login | CodePhantom++</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="auth-page">
+    <section class="auth-card">
+        <a class="brand auth-brand" href="{{ url_for('home', page='home') }}">
+            <span>Code<span class="brand-accent">Phantom++</span></span>
+        </a>
+
+        <span class="pill">LAYER ONE · FRIEND ACCESS</span>
+        <h1>Enter the friend passcode</h1>
+        <p>
+            This passcode blocks outsiders from opening the Encrypt and Decrypt
+            tools. It is read from the server's <code>APP_PASSCODE</code>
+            environment variable.
+        </p>
+
+        {% if error %}
+        <section class="error-panel" role="alert">
+            <strong>Access needs checking</strong>
+            <p>{{ error }}</p>
+        </section>
+        {% endif %}
+
+        <form method="POST" class="auth-form">
+            <input type="hidden" name="next" value="{{ next_path }}">
+            <label for="passcode">FRIEND PASSCODE</label>
+            <input id="passcode" name="passcode" type="password"
+                   autocomplete="off" required>
+            <button class="primary-button" type="submit">Unlock tools →</button>
+        </form>
+
+        <div class="security-note">
+            <strong>Security reminder</strong>
+            <p>
+                Never put the passcode in source code or commit it to Git.
+                Keep <code>APP_PASSCODE</code> and <code>APP_SECRET_KEY</code>
+                in your Render environment settings.
+            </p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

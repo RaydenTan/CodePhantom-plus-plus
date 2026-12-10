@@ -1,17 +1,77 @@
-from flask import Flask, render_template, request
+import hmac
+import os
+import secrets
+from functools import wraps
+from urllib.parse import urlsplit
+
+from flask import (
+    Flask,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 from engine.catalog import GROUPS, TOOLS
 from engine.decode import decode
 from engine.encode import encode
-from engine import extra, geo, media, steganography
+from engine import crypto, extra, geo, media, steganography
 
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("APP_SECRET_KEY") or secrets.token_hex(32)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.environ.get("FORCE_HTTPS_COOKIES", "").lower() == "true"
+)
 
 GOOGLE_FORM_URL = (
     "https://docs.google.com/forms/d/e/"
     "1FAIpQLSfh0nX4lbgszl9aVP8KP5bFTWENFvcWhzC3ikA0rpgCnPX-cA/viewform"
 )
+
+
+def friend_login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not session.get("friend_authenticated"):
+            return redirect(
+                url_for("friend_login", next=request.path)
+            )
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def safe_next_path(value):
+    if not value:
+        return "/encrypt"
+
+    parsed = urlsplit(value)
+    if parsed.scheme or parsed.netloc or not value.startswith("/"):
+        return "/encrypt"
+    return value
+
+
+def resolve_crypto_passkey(layer, submitted_passkey):
+    if layer == "friend":
+        passkey = os.environ.get("APP_PASSCODE")
+        if not passkey:
+            raise ValueError(
+                "The friend passcode is not configured on the server."
+            )
+        return passkey
+
+    if layer == "private":
+        passkey = submitted_passkey.strip()
+        if not passkey:
+            raise ValueError("Enter your private passkey.")
+        return passkey
+
+    raise ValueError("Choose a valid security layer.")
 
 
 def get_int_setting(name, default):
@@ -181,6 +241,107 @@ def feedback():
         "feedback.html",
         google_form_url=GOOGLE_FORM_URL,
     )
+
+
+@app.route("/friend-login", methods=["GET", "POST"])
+def friend_login():
+    error = ""
+    next_path = safe_next_path(
+        request.form.get("next")
+        if request.method == "POST"
+        else request.args.get("next")
+    )
+
+    if request.method == "POST":
+        expected = os.environ.get("APP_PASSCODE")
+        submitted = request.form.get("passcode", "")
+
+        if not expected:
+            error = "APP_PASSCODE is not configured on the server."
+        elif not submitted:
+            error = "Enter the friend passcode."
+        elif hmac.compare_digest(submitted, expected):
+            session.clear()
+            session["friend_authenticated"] = True
+            return redirect(next_path)
+        else:
+            error = "The friend passcode is incorrect."
+
+    return render_template(
+        "friend_login.html",
+        error=error,
+        next_path=next_path,
+    )
+
+
+@app.route("/friend-logout")
+def friend_logout():
+    session.clear()
+    return redirect(url_for("friend_login"))
+
+
+@app.route("/encrypt", methods=["GET", "POST"])
+@friend_login_required
+def encrypt_route():
+    result = ""
+    error = ""
+    layer = request.form.get("layer", "friend") if request.method == "POST" else "friend"
+
+    if request.method == "POST":
+        try:
+            passkey = resolve_crypto_passkey(
+                layer,
+                request.form.get("passkey", ""),
+            )
+            result = crypto.encrypt_message(
+                request.form.get("message", ""),
+                passkey,
+            )
+        except ValueError as exc:
+            error = str(exc)
+
+    return render_template(
+        "crypto.html",
+        action="encrypt",
+        layer=layer,
+        result=result,
+        error=error,
+    )
+
+
+@app.route("/decrypt", methods=["GET", "POST"])
+@friend_login_required
+def decrypt_route():
+    result = ""
+    error = ""
+    layer = request.form.get("layer", "friend") if request.method == "POST" else "friend"
+
+    if request.method == "POST":
+        try:
+            passkey = resolve_crypto_passkey(
+                layer,
+                request.form.get("passkey", ""),
+            )
+            result = crypto.decrypt_message(
+                request.form.get("message", ""),
+                passkey,
+            )
+        except ValueError as exc:
+            error = str(exc)
+
+    return render_template(
+        "crypto.html",
+        action="decrypt",
+        layer=layer,
+        result=result,
+        error=error,
+    )
+
+
+@app.route("/generate-private-passkey", methods=["POST"])
+@friend_login_required
+def generate_private_passkey():
+    return jsonify({"passkey": crypto.generate_private_passkey()})
 
 
 if __name__ == "__main__":

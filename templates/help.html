@@ -754,6 +754,25 @@
                     submit passwords, private keys, financial information,
                     or confidential messages to a learning tool.</li>
             </ul>
+
+            <h3>Two-layer encrypted messaging</h3>
+            <p>
+                The Encrypt and Decrypt tools use a friend-access passcode
+                and an optional private passkey. The friend passcode blocks
+                outsiders from opening the tools. The private passkey adds
+                a second layer for messages intended only for a specific
+                recipient.
+            </p>
+            <ul>
+                <li>Set <code>APP_PASSCODE</code> in the Render environment.
+                    Never put it in source code or commit it to Git.</li>
+                <li>Set <code>APP_SECRET_KEY</code> in the Render environment
+                    for signed login sessions.</li>
+                <li>Generate a private passkey from the Encrypt tool and
+                    share it only with the intended recipient.</li>
+                <li>CodePhantom++ does not save messages or passkeys in a
+                    database or application logs.</li>
+            </ul>
         </section>
 
         <!-- FAQ -->
@@ -786,9 +805,10 @@
 
             <h3>Is CodePhantom++ a secure encryption service?</h3>
             <p>
-                No. It is intended for learning and experimenting with
-                encoding formats and classical ciphers, not for protecting
-                confidential information.
+                The standard Encode and Decode tools are not secure
+                encryption. The separate Encrypt and Decrypt tools use
+                Fernet with PBKDF2HMAC and a random salt, but you should
+                still protect the environment passcode and private passkey.
             </p>
 
             <h3>Where can I report a bug or suggest a feature?</h3>

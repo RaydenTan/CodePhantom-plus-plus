@@ -1219,6 +1219,90 @@ footer span {
     border-radius: 10px;
 }
 
+/* Authentication and encryption tools */
+
+.auth-page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.auth-card {
+    width: min(100%, 560px);
+    padding: clamp(24px, 5vw, 42px);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+}
+
+.auth-brand {
+    margin-bottom: 28px;
+    padding: 0;
+}
+
+.auth-card h1 {
+    margin: 15px 0 8px;
+    font-size: clamp(25px, 5vw, 34px);
+    line-height: 1.25;
+}
+
+.auth-card > p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.auth-form label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 13px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+}
+
+.security-note {
+    margin-top: 22px;
+    padding: 16px 18px;
+    background: rgba(var(--accent-rgb), .07);
+    border: 1px solid rgba(var(--accent-rgb), .25);
+    border-radius: 12px;
+}
+
+.security-note strong {
+    color: var(--accent);
+}
+
+.security-note p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.compact-warning {
+    margin: 0 0 24px;
+}
+
+.crypto-card .setting-field[hidden] {
+    display: none;
+}
+
 @media (max-width: 760px) {
     .category-grid {
         grid-template-columns: minmax(0, 1fr);

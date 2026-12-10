@@ -37,6 +37,12 @@
                class="nav-link {{ 'active' if page == 'encode' else '' }}">
                 <span class="nav-icon">⌘</span> Encode
             </a>
+            <a href="{{ url_for('encrypt_route') }}" class="nav-link">
+                <span class="nav-icon">🔒</span> Encrypt
+            </a>
+            <a href="{{ url_for('decrypt_route') }}" class="nav-link">
+                <span class="nav-icon">🔓</span> Decrypt
+            </a>
         </nav>
 
         <div class="sidebar-bottom">
@@ -107,6 +113,18 @@
                 <p>Reverse the same formats with matching options and validation.</p>
                 <span class="feature-link">Open decode workbench →</span>
             </a>
+            <a class="feature-card" href="{{ url_for('encrypt_route') }}">
+                <span class="feature-icon">🔒</span>
+                <h3>Encrypt</h3>
+                <p>Protect a message with friend access plus a private passkey.</p>
+                <span class="feature-link">Open encrypted messaging →</span>
+            </a>
+            <a class="feature-card" href="{{ url_for('decrypt_route') }}">
+                <span class="feature-icon">🔓</span>
+                <h3>Decrypt</h3>
+                <p>Open a protected message using the matching security layer.</p>
+                <span class="feature-link">Open decryption tool →</span>
+            </a>
         </section>
 
         {% elif not group %}
@@ -154,6 +172,14 @@
 
         {% if tool %}
         <section class="tool-card">
+            <div class="security-note compact-warning">
+                <strong>Do not enter personal or sensitive information here</strong>
+                <p>
+                    Standard encodings and ciphers are easy to reverse. Use
+                    Encrypt/Decrypt for confidential messages, and never share
+                    a private passkey with anyone except the intended recipient.
+                </p>
+            </div>
             <div class="section-intro">
                 <span class="pill">{{ tool.section }} · {{ tool.name }}</span>
                 <h2>{{ 'Encode' if page == 'encode' else 'Decode' }} {{ tool.name }}</h2>
