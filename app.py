@@ -28,6 +28,15 @@ app.config["SESSION_COOKIE_SECURE"] = (
     os.environ.get("FORCE_HTTPS_COOKIES", "").lower() == "true"
 )
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["Cross-Origin-Opener-Policy"] = (
+        "same-origin-allow-popups"
+    )
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    return response
+
 FIREBASE_CONFIG = {
     "apiKey": os.environ.get(
         "FIREBASE_API_KEY",
@@ -448,6 +457,7 @@ def api_admin_status():
 
 
 @app.route("/api/admin/allowed-names", methods=["GET", "POST"])
+@app.route("/api/admin/allowed-names/", methods=["GET", "POST"])
 @require_csrf
 def api_admin_allowed_names():
     try:
