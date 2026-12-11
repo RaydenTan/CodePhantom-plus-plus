@@ -63,16 +63,25 @@ function showStatus(message, isError = false) {
     statusElement.className = "auth-status " + (isError ? "error" : "");
 }
 
-async function apiRequest(url, body = {}) {
+async function apiRequest(url, body = {}, method = "POST") {
     const idToken = await currentUser.getIdToken(true);
+    const headers = {
+        "Accept": "application/json",
+        "X-CSRF-Token": csrfToken
+    };
+    let requestBody;
+
+    if (method === "GET") {
+        headers["Authorization"] = "Bearer " + idToken;
+    } else {
+        headers["Content-Type"] = "application/json";
+        requestBody = JSON.stringify({idToken, ...body});
+    }
+
     const response = await fetch(url, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "X-CSRF-Token": csrfToken
-        },
-        body: JSON.stringify({idToken, ...body})
+        method,
+        headers,
+        body: requestBody
     });
     const data = await response.json();
     if (!response.ok) {
@@ -90,7 +99,11 @@ async function apiRequest(url, body = {}) {
 
 async function loadAdminData() {
     showStatus("Loading approval data...");
-    const names = await apiRequest("/api/admin/allowed-names", {});
+    const names = await apiRequest(
+        "/api/admin/allowed-names",
+        {},
+        "GET"
+    );
     const pending = await apiRequest("/api/admin/pending-users", {});
     renderAllowedNames(names.names);
     renderPendingUsers(pending.users);

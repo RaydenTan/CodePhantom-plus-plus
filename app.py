@@ -123,7 +123,13 @@ def get_csrf_token():
 
 def require_admin_token():
     data = request.get_json(silent=True) or {}
-    token = data.get("idToken", "")
+    authorization = request.headers.get("Authorization", "")
+    bearer_token = (
+        authorization.removeprefix("Bearer ").strip()
+        if authorization.startswith("Bearer ")
+        else ""
+    )
+    token = data.get("idToken", "") or bearer_token
     identity = firebase_auth.verify_id_token(token)
     if identity["email"] not in firebase_auth.get_admin_emails():
         raise ValueError("This account is not an admin.")
