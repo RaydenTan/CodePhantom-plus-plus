@@ -51,6 +51,8 @@
 <script>
 const firebaseConfig = {{ firebase_config | tojson }};
 let csrfToken = {{ csrf_token | tojson }};
+const serverAdmin = {{ server_admin | tojson }};
+const serverAdminEmail = {{ admin_email | tojson }};
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const provider = new firebase.auth.GoogleAuthProvider();
@@ -81,18 +83,22 @@ async function refreshCsrfToken() {
 }
 
 async function apiRequest(url, body = {}, method = "POST") {
-    const idToken = await currentUser.getIdToken(true);
+    const idToken = currentUser
+        ? await currentUser.getIdToken(true)
+        : "";
     const headers = {
         "Accept": "application/json",
         "X-CSRF-Token": csrfToken
     };
     let requestBody;
 
-    if (method === "GET") {
+    if (method === "GET" && idToken) {
         headers["Authorization"] = "Bearer " + idToken;
-    } else {
+    } else if (method !== "GET") {
         headers["Content-Type"] = "application/json";
-        requestBody = JSON.stringify({idToken, ...body});
+        requestBody = JSON.stringify(
+            idToken ? {idToken, ...body} : body
+        );
     }
 
     const response = await fetch(url, {
@@ -241,6 +247,19 @@ document.getElementById("allowed-name-form").addEventListener("submit", async ev
 });
 
 auth.onAuthStateChanged(async user => {
+    if (serverAdmin) {
+        loginButton.hidden = true;
+        logoutButton.hidden = false;
+        adminTools.hidden = false;
+        showStatus("Admin session verified: " + serverAdminEmail);
+        try {
+            await loadAdminData();
+        } catch (error) {
+            showStatus(error.message, true);
+        }
+        return;
+    }
+
     if (!user) {
         loginButton.hidden = false;
         logoutButton.hidden = true;

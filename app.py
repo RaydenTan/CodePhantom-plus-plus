@@ -146,6 +146,19 @@ def require_admin_token():
     return identity
 
 
+def require_admin_identity():
+    session_email = session.get("admin_email", "").strip().casefold()
+    if (
+        session.get("admin_uid")
+        and session_email in firebase_auth.get_admin_emails()
+    ):
+        return {
+            "uid": session["admin_uid"],
+            "email": session_email,
+        }
+    return require_admin_token()
+
+
 def safe_next_path(value):
     if not value:
         return "/encrypt"
@@ -464,10 +477,17 @@ def api_auth_request():
 
 @app.route("/admin")
 def admin_page():
+    server_admin = bool(
+        session.get("admin_uid")
+        and session.get("admin_email", "").strip().casefold()
+        in firebase_auth.get_admin_emails()
+    )
     return render_template(
         "admin.html",
         firebase_config=FIREBASE_CONFIG,
         csrf_token=get_csrf_token(),
+        server_admin=server_admin,
+        admin_email=session.get("admin_email", ""),
     )
 
 
@@ -501,7 +521,7 @@ def api_admin_status():
 @require_csrf
 def api_admin_allowed_names():
     try:
-        require_admin_token()
+        require_admin_identity()
         if request.method == "GET":
             return jsonify(
                 {"names": firebase_auth.get_allowed_names_with_originals()}
@@ -537,7 +557,7 @@ def api_admin_allowed_names():
 @require_csrf
 def api_admin_pending_users():
     try:
-        require_admin_token()
+        require_admin_identity()
         return jsonify({"users": firebase_auth.list_pending_users()})
     except ValueError as error:
         return jsonify({"error": str(error)}), 403
@@ -550,7 +570,7 @@ def api_admin_pending_users():
 @require_csrf
 def api_admin_user_status(uid):
     try:
-        require_admin_token()
+        require_admin_identity()
         data = request.get_json(silent=True) or {}
         firebase_auth.set_user_status(uid, data.get("status", ""))
         return jsonify({"status": data.get("status")})
@@ -579,7 +599,6 @@ def friend_login():
         elif not submitted:
             error = "Enter the friend passcode."
         elif hmac.compare_digest(submitted, expected):
-            session.clear()
             session["friend_authenticated"] = True
             return redirect(next_path)
         else:
@@ -594,12 +613,11 @@ def friend_login():
 
 @app.route("/friend-logout")
 def friend_logout():
-    session.clear()
+    session.pop("friend_authenticated", None)
     return redirect(url_for("friend_login"))
 
 
 @app.route("/encrypt", methods=["GET", "POST"])
-@approved_required
 @friend_login_required
 def encrypt_route():
     result = ""
@@ -629,7 +647,6 @@ def encrypt_route():
 
 
 @app.route("/decrypt", methods=["GET", "POST"])
-@approved_required
 @friend_login_required
 def decrypt_route():
     result = ""
@@ -659,7 +676,6 @@ def decrypt_route():
 
 
 @app.route("/generate-private-passkey", methods=["POST"])
-@approved_required
 @friend_login_required
 def generate_private_passkey():
     return jsonify({"passkey": crypto.generate_private_passkey()})
