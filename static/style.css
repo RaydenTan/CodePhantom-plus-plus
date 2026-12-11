@@ -1309,6 +1309,17 @@ footer span {
     display: none;
 }
 
+.decode-file-note {
+    margin: 4px 0 0;
+    padding: 12px 14px;
+    background: rgba(var(--accent-rgb), .07);
+    border: 1px solid rgba(var(--accent-rgb), .2);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
 @media (max-width: 760px) {
     .category-grid {
         grid-template-columns: minmax(0, 1fr);

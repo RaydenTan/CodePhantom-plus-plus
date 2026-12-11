@@ -207,6 +207,12 @@
                 <label for="longitude">LONGITUDE</label>
                 <input id="longitude" name="longitude" type="number" step="any"
                        value="{{ longitude }}" required>
+                {% elif (group == 'visual' and page == 'decode') or
+                         (group == 'steg' and page == 'decode') %}
+                <p class="decode-file-note">
+                    Upload the image or WAV file. CodePhantom++ will read the
+                    hidden message or scannable code from it.
+                </p>
                 {% elif (group == 'visual' and page == 'encode') or
                          (group == 'steg' and page == 'encode') %}
                 <label for="message">{{ 'MESSAGE TO HIDE' if group == 'steg' else 'CONTENT' }}</label>
