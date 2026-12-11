@@ -75,7 +75,16 @@ async function apiRequest(url, body = {}) {
         body: JSON.stringify({idToken, ...body})
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Request failed.");
+    if (!response.ok) {
+        console.error(
+            "[Firebase Admin] Backend request failed",
+            data.firebaseErrorCode || "UNKNOWN",
+            data.error || "Request failed."
+        );
+        const error = new Error(data.error || "Request failed.");
+        error.code = data.firebaseErrorCode || "UNKNOWN";
+        throw error;
+    }
     return data;
 }
 
@@ -153,9 +162,15 @@ function renderPendingUsers(users) {
 }
 
 loginButton.addEventListener("click", async () => {
+    showStatus("Opening Google sign-in...");
     try {
         await auth.signInWithPopup(provider);
     } catch (error) {
+        console.error(
+            "[Firebase Admin] signInWithPopup failed",
+            error.code || "UNKNOWN",
+            error
+        );
         showStatus(error.message, true);
     }
 });
@@ -185,7 +200,7 @@ auth.onAuthStateChanged(async user => {
     }
 
     currentUser = user;
-    loginButton.hidden = true;
+    loginButton.hidden = false;
     showStatus("Verifying admin account...");
 
     try {
@@ -200,11 +215,26 @@ auth.onAuthStateChanged(async user => {
             body: JSON.stringify({idToken})
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Admin access denied.");
+        if (!response.ok) {
+            console.error(
+                "[Firebase Admin] Admin status failed",
+                data.firebaseErrorCode || "UNKNOWN",
+                data.error || "Admin access denied."
+            );
+            const error = new Error(data.error || "Admin access denied.");
+            error.code = data.firebaseErrorCode || "UNKNOWN";
+            throw error;
+        }
 
+        loginButton.hidden = true;
         adminTools.hidden = false;
         await loadAdminData();
     } catch (error) {
+        console.error(
+            "[Firebase Admin] Admin verification failed",
+            error.code || "UNKNOWN",
+            error
+        );
         showStatus(error.message, true);
         loginButton.hidden = false;
         adminTools.hidden = true;

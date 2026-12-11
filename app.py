@@ -431,7 +431,17 @@ def api_admin_status():
         identity = require_admin_token()
         return jsonify({"admin": True, "email": identity["email"]})
     except ValueError as error:
-        return jsonify({"error": str(error)}), 403
+        code = getattr(error, "firebase_error_code", "UNKNOWN")
+        app.logger.warning(
+            "Firebase admin-token verification failed: code=%s",
+            code,
+        )
+        return jsonify(
+            {
+                "error": str(error),
+                "firebaseErrorCode": code,
+            }
+        ), 403
     except Exception:
         app.logger.exception("Admin verification failed.")
         return jsonify({"error": "Admin service unavailable."}), 503
