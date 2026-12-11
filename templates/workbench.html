@@ -465,6 +465,21 @@ if (clearButton) {
 const brightness = localStorage.getItem("cp-brightness") || "dark";
 body.classList.toggle("day-mode", brightness === "day");
 
+const environment = localStorage.getItem("cp-environment") || "plain";
+const environmentClasses = [
+    "env-classic", "env-sketchbook", "env-code-studio",
+    "env-blueprint", "env-mystery-files", "env-star-map"
+];
+body.classList.remove(...environmentClasses);
+const environmentClass = environment === "plain"
+    ? "env-classic"
+    : "env-" + environment;
+body.classList.add(
+    environmentClasses.includes(environmentClass)
+        ? environmentClass
+        : "env-classic"
+);
+
 const accents = {
     blue: ["#6686d8", "102, 134, 216"],
     teal: ["#4e9b96", "78, 155, 150"],

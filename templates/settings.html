@@ -1,101 +1,164 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Settings | CodePhantom++</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-    <link rel="icon" type="image/svg+xml"
-      href="{{ url_for('static', filename='favicon.svg') }}">
-
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <style>
-        .settings-page {
-            max-width: 950px;
+        .settings-shell {
+            width: min(100%, 1120px);
             margin: 0 auto;
-            padding: 35px clamp(18px, 4vw, 45px);
+            padding: clamp(24px, 5vw, 58px);
         }
 
-        .settings-back {
-            display: inline-block;
-            margin-bottom: 30px;
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        .settings-page h1 {
-            margin: 8px 0;
-            font-size: clamp(28px, 4vw, 38px);
-        }
-
-        .settings-description {
-            color: var(--muted);
-            line-height: 1.7;
+        .settings-header {
             margin-bottom: 28px;
         }
 
-        .settings-card {
-            margin: 18px 0;
-            padding: 24px;
+        .settings-header h1 {
+            margin: 14px 0 8px;
+            font-size: clamp(30px, 5vw, 46px);
+            letter-spacing: -1.2px;
+        }
+
+        .settings-header p {
+            max-width: 720px;
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .settings-panel {
+            padding: clamp(20px, 3vw, 28px);
             background: var(--panel);
             border: 1px solid var(--border);
-            border-radius: 15px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
         }
 
-        .settings-card h2 {
-            margin: 0 0 8px;
-            font-size: 18px;
+        .settings-panel.wide {
+            grid-column: 1 / -1;
         }
 
-        .settings-card p {
+        .settings-panel h2 {
+            margin: 10px 0 6px;
+            font-size: 20px;
+        }
+
+        .settings-panel > p {
+            margin: 0 0 18px;
             color: var(--muted);
             font-size: 13px;
-            line-height: 1.7;
+            line-height: 1.75;
         }
 
-        .settings-card label {
+        .settings-panel label {
             display: block;
-            margin: 18px 0 8px;
-            font-size: 13px;
-            font-weight: 600;
+            margin: 16px 0 7px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
         }
 
-        .settings-card select {
-            display: block;
+        .settings-panel select,
+        .settings-panel input {
             width: 100%;
-            max-width: 100%;
-            padding: 12px;
+            padding: 13px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
             color: var(--text);
+        }
+
+        .theme-preview {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 9px;
+            margin-top: 15px;
+        }
+
+        .theme-swatch {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px;
             background: var(--bg);
             border: 1px solid var(--border);
             border-radius: 9px;
-            font: inherit;
+            color: var(--muted);
+            font-size: 11px;
         }
 
-        .settings-card select:focus {
-            outline: 2px solid var(--accent);
-            outline-offset: 2px;
+        .theme-swatch i {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .account-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+        }
+
+        .account-row strong {
+            display: block;
+        }
+
+        .account-row span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(var(--accent-rgb), .12);
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .7px;
+            text-transform: uppercase;
         }
 
         .settings-actions {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
-            gap: 15px;
+            gap: 10px;
+            margin-top: 18px;
         }
 
         #settings-status {
-            margin: 0;
+            min-height: 22px;
+            margin: 13px 0 0;
+            color: var(--success);
+            font-size: 12px;
+        }
+
+        .settings-footer {
+            margin-top: 22px;
+            text-align: center;
         }
 
         body.env-sketchbook {
             background-image:
-                linear-gradient(#9aa9bd20 1px, transparent 1px),
-                linear-gradient(90deg, #9aa9bd20 1px, transparent 1px);
+                linear-gradient(rgba(var(--accent-rgb), .07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(var(--accent-rgb), .07) 1px, transparent 1px);
             background-size: 24px 24px;
         }
 
@@ -105,210 +168,222 @@
 
         body.env-blueprint {
             background-image:
-                linear-gradient(#6686d820 1px, transparent 1px),
-                linear-gradient(90deg, #6686d820 1px, transparent 1px);
-            background-size: 24px 24px;
+                linear-gradient(rgba(var(--accent-rgb), .10) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(var(--accent-rgb), .10) 1px, transparent 1px);
+            background-size: 26px 26px;
         }
 
-        body.env-mystery-files .settings-card {
+        body.env-mystery-files .settings-panel {
             border-style: dashed;
         }
 
         body.env-star-map {
             background-image:
-                radial-gradient(#6686d830 1px, transparent 1px);
+                radial-gradient(rgba(var(--accent-rgb), .20) 1px, transparent 1px);
             background-size: 28px 28px;
         }
 
-        @media (max-width: 600px) {
-            .settings-page {
-                padding: 24px 16px;
+        @media (max-width: 760px) {
+            .settings-shell {
+                padding: 22px 16px 36px;
             }
 
-            .settings-card {
-                padding: 18px;
+            .settings-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .settings-panel.wide {
+                grid-column: auto;
+            }
+
+            .theme-preview {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .account-row {
+                align-items: flex-start;
+                flex-direction: column;
             }
         }
     </style>
 </head>
-
 <body>
-    <main class="settings-page">
+<main class="settings-shell">
+    <a class="back-link" href="{{ url_for('home', page='home') }}">← Back to CodePhantom++</a>
 
-        <a class="settings-back"
-           href="{{ url_for('home', page='home') }}">
-            ← Back to CodePhantom++
-        </a>
-
-        <p class="eyebrow">PERSONALIZE YOUR WORKSPACE</p>
-
-        <h1>Settings ⚙️</h1>
-
-        <p class="settings-description">
-            Make CodePhantom++ feel like your own workspace.
-            Your preferences are saved in this browser.
+    <header class="settings-header">
+        <span class="pill">WORKSPACE PERSONALIZATION</span>
+        <h1>Settings</h1>
+        <p>
+            Customize how CodePhantom++ looks and review the account and
+            privacy behavior that applies to your browser session.
         </p>
+    </header>
 
-        <section class="settings-card">
-            <h2>☀️ Appearance</h2>
-            <p>Choose the brightness that's comfortable for you.</p>
-
-            <label for="brightness">Display mode</label>
-
+    <div class="settings-grid">
+        <section class="settings-panel">
+            <span class="status-badge">Appearance</span>
+            <h2>Display mode</h2>
+            <p>Choose a comfortable brightness for day or night use.</p>
+            <label for="brightness">Brightness</label>
             <select id="brightness">
-                <option value="dark">Nightfall — Dark mode</option>
-                <option value="day">Daylight — Light mode</option>
+                <option value="dark">Night — Dark</option>
+                <option value="day">Day — Light</option>
             </select>
         </section>
 
-        <section class="settings-card">
-            <h2>🎨 Accent colour</h2>
-            <p>Choose the highlight colour used throughout the app.</p>
-
-            <label for="accent">Your accent</label>
-
+        <section class="settings-panel">
+            <span class="status-badge">Accent</span>
+            <h2>Highlight colour</h2>
+            <p>Changes buttons, links, focus rings, and active navigation.</p>
+            <label for="accent">Accent colour</label>
             <select id="accent">
                 <option value="blue">Soft blue</option>
                 <option value="teal">Muted teal</option>
                 <option value="purple">Soft purple</option>
                 <option value="green">Sage green</option>
             </select>
-        </section>
-
-        <section class="settings-card">
-            <h2>🌌 Background environment</h2>
-            <p>Choose the atmosphere for your CodePhantom++ workspace.</p>
-
-            <label for="environment">Environment</label>
-
-            <select id="environment">
-                <option value="plain">Classic</option>
-                <option value="sketchbook">Sketchbook</option>
-                <option value="code-studio">Code Studio</option>
-                <option value="blueprint">Blueprint Lab</option>
-                <option value="mystery-files">Mystery Files</option>
-                <option value="star-map">Star Map</option>
-            </select>
-        </section>
-
-        <section class="settings-card">
-            <h2>↻ Reset preferences</h2>
-            <p>Restore the default appearance and background.</p>
-
-            <div class="settings-actions">
-                <button type="button"
-                        class="secondary-button"
-                        id="reset-settings">
-                    Reset to defaults
-                </button>
-
-                <p id="settings-status" role="status" aria-live="polite">
-                    Your preferences are ready.
-                </p>
+            <div class="theme-preview" aria-hidden="true">
+                <span class="theme-swatch"><i style="background:#6686d8"></i>Blue</span>
+                <span class="theme-swatch"><i style="background:#4e9b96"></i>Teal</span>
+                <span class="theme-swatch"><i style="background:#8c78c6"></i>Purple</span>
+                <span class="theme-swatch"><i style="background:#759779"></i>Green</span>
             </div>
         </section>
 
-        <footer>
-            CodePhantom++ <span>•</span> v0.5
-        </footer>
+        <section class="settings-panel wide">
+            <span class="status-badge">Environment</span>
+            <h2>Background atmosphere</h2>
+            <p>
+                Environment styles are visual only. They do not change tool behavior.
+            </p>
+            <label for="environment">Workspace environment</label>
+            <select id="environment">
+                <option value="plain">Classic — clean workspace</option>
+                <option value="sketchbook">Sketchbook — subtle grid</option>
+                <option value="code-studio">Code Studio — monospace</option>
+                <option value="blueprint">Blueprint — technical grid</option>
+                <option value="mystery-files">Mystery Files — dashed panels</option>
+                <option value="star-map">Star Map — dotted field</option>
+            </select>
+        </section>
 
-    </main>
+        <section class="settings-panel">
+            <span class="status-badge">Account</span>
+            <h2>Login session</h2>
+            <p>
+                Login is browser-session-only. Closing the browser signs you out.
+            </p>
+            <div class="account-row">
+                <div>
+                    <strong>{{ 'Signed in' if is_authenticated else 'Not signed in' }}</strong>
+                    <span>{{ 'Admin session' if is_admin else 'Google account session' }}</span>
+                </div>
+                <span class="status-badge">{{ 'Active' if is_authenticated else 'Guest' }}</span>
+            </div>
+            {% if is_authenticated %}
+            <div class="settings-actions">
+                <a class="secondary-button" href="{{ url_for('firebase_logout') }}">Log out</a>
+            </div>
+            {% endif %}
+        </section>
 
-    <script>
-        const brightness = document.getElementById("brightness");
-        const accent = document.getElementById("accent");
-        const environment = document.getElementById("environment");
-        const status = document.getElementById("settings-status");
-        const resetButton = document.getElementById("reset-settings");
+        <section class="settings-panel">
+            <span class="status-badge">Privacy</span>
+            <h2>Browser data</h2>
+            <p>
+                Appearance preferences are saved in localStorage. Messages,
+                passkeys, and private keys are not stored by CodePhantom++.
+            </p>
+            <div class="settings-actions">
+                <button type="button" id="clear-preferences" class="secondary-button">
+                    Clear appearance preferences
+                </button>
+            </div>
+        </section>
 
-        const accents = {
-            blue: ["#6686d8", "102, 134, 216"],
-            teal: ["#4e9b96", "78, 155, 150"],
-            purple: ["#8c78c6", "140, 120, 198"],
-            green: ["#759779", "117, 151, 121"]
-        };
+        <section class="settings-panel wide">
+            <span class="status-badge">Reset</span>
+            <h2>Restore defaults</h2>
+            <p>Return to dark mode, soft blue, and the classic environment.</p>
+            <div class="settings-actions">
+                <button type="button" id="reset-settings" class="primary-button">
+                    Reset all settings
+                </button>
+            </div>
+            <p id="settings-status" role="status" aria-live="polite"></p>
+        </section>
+    </div>
 
-        const environmentClasses = [
-            "env-classic",
-            "env-sketchbook",
-            "env-code-studio",
-            "env-blueprint",
-            "env-mystery-files",
-            "env-star-map"
-        ];
+    <footer class="settings-footer">CodePhantom++ <span>•</span> Personalize your workspace.</footer>
+</main>
 
-        function applySettings(showStatus = true) {
-            const body = document.body;
+<script>
+const brightness = document.getElementById("brightness");
+const accent = document.getElementById("accent");
+const environment = document.getElementById("environment");
+const status = document.getElementById("settings-status");
 
-            // Apply brightness.
-            body.classList.toggle(
-                "day-mode",
-                brightness.value === "day"
-            );
+const accents = {
+    blue: ["#6686d8", "102, 134, 216"],
+    teal: ["#4e9b96", "78, 155, 150"],
+    purple: ["#8c78c6", "140, 120, 198"],
+    green: ["#759779", "117, 151, 121"]
+};
 
-            // Apply accent colour.
-            const selected = accents[accent.value] || accents.blue;
+const environmentClasses = [
+    "env-classic", "env-sketchbook", "env-code-studio",
+    "env-blueprint", "env-mystery-files", "env-star-map"
+];
 
-            document.documentElement.style.setProperty(
-                "--accent", selected[0]
-            );
+function applySettings(message = "", save = true) {
+    document.body.classList.toggle("day-mode", brightness.value === "day");
+    const selected = accents[accent.value] || accents.blue;
+    document.documentElement.style.setProperty("--accent", selected[0]);
+    document.documentElement.style.setProperty("--accent-rgb", selected[1]);
+    document.body.classList.remove(...environmentClasses);
+    const environmentClass = environment.value === "plain"
+        ? "env-classic"
+        : "env-" + environment.value;
+    document.body.classList.add(
+        environmentClasses.includes(environmentClass)
+            ? environmentClass
+            : "env-classic"
+    );
+    if (save) {
+        localStorage.setItem("cp-brightness", brightness.value);
+        localStorage.setItem("cp-accent", accent.value);
+        localStorage.setItem("cp-environment", environment.value);
+    }
+    if (message) status.textContent = message;
+}
 
-            document.documentElement.style.setProperty(
-                "--accent-rgb", selected[1]
-            );
+brightness.value = localStorage.getItem("cp-brightness") || "dark";
+accent.value = localStorage.getItem("cp-accent") || "blue";
+environment.value = localStorage.getItem("cp-environment") || "plain";
 
-            // Apply background environment.
-            body.classList.remove(...environmentClasses);
+brightness.addEventListener("change", () => applySettings("Display mode saved."));
+accent.addEventListener("change", () => applySettings("Accent saved."));
+environment.addEventListener("change", () => applySettings("Environment saved."));
 
-            const selectedEnvironment =
-                environment.value === "plain"
-                    ? "env-classic"
-                    : "env-" + environment.value;
+document.getElementById("reset-settings").addEventListener("click", () => {
+    brightness.value = "dark";
+    accent.value = "blue";
+    environment.value = "plain";
+    applySettings("Defaults restored.");
+});
 
-            body.classList.add(
-                environmentClasses.includes(selectedEnvironment)
-                    ? selectedEnvironment
-                    : "env-classic"
-            );
+document.getElementById("clear-preferences").addEventListener("click", () => {
+    localStorage.removeItem("cp-brightness");
+    localStorage.removeItem("cp-accent");
+    localStorage.removeItem("cp-environment");
+    brightness.value = "dark";
+    accent.value = "blue";
+    environment.value = "plain";
+    applySettings("Appearance preferences cleared.", false);
+});
 
-            // Save preferences.
-            localStorage.setItem("cp-brightness", brightness.value);
-            localStorage.setItem("cp-accent", accent.value);
-            localStorage.setItem("cp-environment", environment.value);
-
-            if (showStatus) {
-                status.textContent = "✓ Settings saved!";
-            }
-        }
-
-        // Load previously saved preferences.
-        brightness.value =
-            localStorage.getItem("cp-brightness") || "dark";
-
-        accent.value =
-            localStorage.getItem("cp-accent") || "blue";
-
-        environment.value =
-            localStorage.getItem("cp-environment") || "plain";
-
-        // Save and apply every change.
-        brightness.addEventListener("change", () => applySettings());
-        accent.addEventListener("change", () => applySettings());
-        environment.addEventListener("change", () => applySettings());
-
-        // Restore defaults.
-        resetButton.addEventListener("click", () => {
-            brightness.value = "dark";
-            accent.value = "blue";
-            environment.value = "plain";
-
-            applySettings();
-            status.textContent = "Defaults restored!";
-        });
-
-        // Apply settings immediately when the page opens.
-        applySettings(false);
-        status.textContent = "Your preferences are loaded.";
-    </script>
+applySettings();
+</script>
 </body>
 </html>

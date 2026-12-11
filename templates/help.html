@@ -1,114 +1,212 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Help & Guidelines | CodePhantom++</title>
-
     <meta name="description"
-          content="The complete CodePhantom++ guide to encoding, decoding, cipher methods, settings, examples, and troubleshooting.">
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-
-    <link rel="icon"
-          type="image/svg+xml"
-          href="{{ url_for('static', filename='favicon.svg') }}">
-
+          content="Complete guide to CodePhantom++ Encode, Decode, Encrypt, Decrypt, visual codes, steganography, and location tools.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <style>
-        .help-container {
-            max-width: 1000px;
+        .help-shell {
+            width: min(100%, 1180px);
             margin: 0 auto;
-            padding: 32px 24px 64px;
+            padding: clamp(24px, 5vw, 58px);
         }
 
-        .help-back {
-            display: inline-block;
-            margin-bottom: 24px;
-            text-decoration: none;
+        .help-hero {
+            margin-bottom: 26px;
+            padding: clamp(22px, 4vw, 38px);
+            background:
+                radial-gradient(circle at 90% 10%, rgba(var(--accent-rgb), .16), transparent 40%),
+                var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
         }
 
-        .help-intro {
-            margin-bottom: 32px;
+        .help-hero h1 {
+            margin: 14px 0 8px;
+            font-size: clamp(32px, 5vw, 48px);
+            letter-spacing: -1.3px;
         }
 
-        .help-card {
-            margin: 24px 0;
-            padding: 24px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color, #333333);
-            background: var(--card-bg, transparent);
+        .help-hero p {
+            max-width: 800px;
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.8;
         }
 
-        .help-card h2 {
-            margin-top: 0;
-        }
-
-        .help-card h3 {
-            margin-top: 22px;
-        }
-
-        .help-card li {
-            margin-bottom: 10px;
-            line-height: 1.7;
-        }
-
-        .help-card p {
-            line-height: 1.7;
-        }
-
-        .help-toc {
+        .help-nav {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 18px;
+            gap: 8px;
+            margin-top: 20px;
         }
 
-        .help-toc a {
-            display: inline-block;
+        .help-nav a {
             padding: 8px 12px;
-            border: 1px solid var(--border-color, #555555);
-            border-radius: 8px;
-            text-decoration: none;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
         }
 
-        .help-toc a:hover {
-            text-decoration: underline;
+        .help-nav a:hover {
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
-        .method-list {
+        .help-layout {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 16px;
+            grid-template-columns: 230px minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
         }
 
-        .method-item {
+        .help-side {
+            position: sticky;
+            top: 18px;
+            padding: 18px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+        }
+
+        .help-side h2 {
+            margin: 0 0 12px;
+            font-size: 14px;
+        }
+
+        .help-side a {
+            display: block;
+            padding: 8px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .help-side a:hover {
+            color: var(--accent);
+        }
+
+        .help-content {
+            min-width: 0;
+        }
+
+        .help-section {
+            margin-bottom: 18px;
+            padding: clamp(20px, 3vw, 30px);
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+        }
+
+        .help-section h2 {
+            margin: 0 0 10px;
+            font-size: clamp(21px, 3vw, 27px);
+        }
+
+        .help-section h3 {
+            margin: 22px 0 7px;
+            font-size: 16px;
+        }
+
+        .help-section p,
+        .help-section li {
+            color: var(--muted);
+            line-height: 1.78;
+        }
+
+        .help-section p {
+            margin: 8px 0;
+        }
+
+        .help-section ul,
+        .help-section ol {
+            padding-left: 21px;
+        }
+
+        .help-callout {
+            margin: 16px 0;
+            padding: 15px 17px;
+            background: rgba(var(--accent-rgb), .07);
+            border-left: 3px solid var(--accent);
+            border-radius: 9px;
+        }
+
+        .help-callout strong {
+            color: var(--accent);
+        }
+
+        .help-callout p {
+            margin: 4px 0 0;
+        }
+
+        .step-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .step-card {
             padding: 16px;
-            border: 1px solid var(--border-color, #444444);
+            background: var(--bg);
+            border: 1px solid var(--border);
             border-radius: 12px;
         }
 
-        .method-item h3 {
-            margin-top: 0;
-            margin-bottom: 8px;
+        .step-card strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--accent);
         }
 
-        .method-item p {
-            margin-bottom: 8px;
+        .step-card p {
+            margin: 0;
+            font-size: 13px;
         }
 
-        .help-container code {
-            overflow-wrap: anywhere;
-            word-break: break-word;
+        .tool-family {
+            margin-top: 22px;
         }
 
-        .help-note {
-            padding: 14px 16px;
-            border-left: 4px solid var(--accent-color, #8b5cf6);
-            border-radius: 6px;
-            background: var(--card-bg, transparent);
+        .tool-family h3 {
+            margin: 0 0 12px;
+            color: var(--accent);
+        }
+
+        .tool-reference {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px;
+        }
+
+        .tool-guide {
+            padding: 15px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+        }
+
+        .tool-guide h4 {
+            margin: 0 0 6px;
+            font-size: 14px;
+        }
+
+        .tool-guide p {
+            margin: 4px 0;
+            font-size: 12px;
+        }
+
+        .tool-guide .guide-label {
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .8px;
+            text-transform: uppercase;
         }
 
         .help-table-wrap {
@@ -123,740 +221,306 @@
         .help-table th,
         .help-table td {
             padding: 12px;
-            border-bottom: 1px solid var(--border-color, #444444);
+            border-bottom: 1px solid var(--border);
             text-align: left;
             vertical-align: top;
         }
 
         .help-table th {
-            font-weight: 700;
+            color: var(--accent);
+            font-size: 11px;
+            letter-spacing: .8px;
+            text-transform: uppercase;
         }
 
-        @media (max-width: 600px) {
-            .help-container {
-                padding: 20px 16px 40px;
+        .help-table td {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.65;
+        }
+
+        @media (max-width: 820px) {
+            .help-layout {
+                grid-template-columns: minmax(0, 1fr);
             }
 
-            .help-card {
-                padding: 18px;
+            .help-side {
+                position: static;
+            }
+
+            .help-side a {
+                display: inline-block;
+                margin-right: 14px;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .help-shell {
+                padding: 20px 14px 36px;
+            }
+
+            .step-grid,
+            .tool-reference {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
     </style>
 </head>
-
 <body>
-    <main class="help-container">
+<main class="help-shell">
+    <a class="back-link" href="{{ url_for('home', page='home') }}">← Back to CodePhantom++</a>
 
-        <a class="help-back" href="{{ url_for('home') }}">
-            ← Back to CodePhantom++
-        </a>
+    <header class="help-hero">
+        <span class="pill">COMPLETE USER GUIDE</span>
+        <h1>Help & Guidelines</h1>
+        <p>
+            Learn how to use every Encode, Decode, Encrypt, and Decrypt
+            feature, understand the input and settings each tool expects,
+            and avoid common mistakes.
+        </p>
+        <nav class="help-nav" aria-label="Help sections">
+            <a href="#quick-start">Quick start</a>
+            <a href="#encode">Encode</a>
+            <a href="#decode">Decode</a>
+            <a href="#encrypt">Encrypt</a>
+            <a href="#tool-reference">Tool reference</a>
+            <a href="#security">Security</a>
+            <a href="#troubleshooting">Troubleshooting</a>
+        </nav>
+    </header>
 
-        <header class="help-intro">
-            <p class="eyebrow">COMPLETE USER GUIDE</p>
-            <h1>Help & Guidelines</h1>
+    <div class="help-layout">
+        <aside class="help-side">
+            <h2>On this page</h2>
+            <a href="#quick-start">Quick start</a>
+            <a href="#encode">Encode workflow</a>
+            <a href="#decode">Decode workflow</a>
+            <a href="#encrypt">Encrypt / Decrypt</a>
+            <a href="#tool-reference">Every tool</a>
+            <a href="#settings">Tool settings</a>
+            <a href="#security">Security rules</a>
+            <a href="#troubleshooting">Troubleshooting</a>
+        </aside>
 
-            <p>
-                Welcome to CodePhantom++! This guide explains how to use
-                the encoding and decoding tools, configure their settings,
-                understand the 25 available methods, and troubleshoot
-                common problems.
-            </p>
-
-            <p>
-                Whether you are exploring classic ciphers or converting
-                text into different data formats, start here.
-            </p>
-
-            <nav class="help-toc" aria-label="Help guide sections">
-                <a href="#quick-start">Quick Start</a>
-                <a href="#encoding">Encoding</a>
-                <a href="#decoding">Decoding</a>
-                <a href="#methods">Tool Families</a>
-                <a href="#settings-guide">Settings</a>
-                <a href="#troubleshooting">Troubleshooting</a>
-                <a href="#security">Security</a>
-            </nav>
-        </header>
-
-        <!-- QUICK START -->
-
-        <section class="settings-card help-card" id="quick-start">
-            <h2>1. Quick Start</h2>
-
-            <h3>To encode a message</h3>
-            <ol>
-                <li>Open the Encode page.</li>
-                <li>Choose a tool family: classic, web, visual, steganography, or geo.</li>
-                <li>Select a tool and enter your original message.</li>
-                <li>Fill in any additional settings the method requires.</li>
-                <li>Press Encode.</li>
-                <li>Read the result and use the copy button if available.</li>
-            </ol>
-
-            <h3>To decode a message</h3>
-            <ol>
-                <li>Open Decode.</li>
-                <li>Choose the matching tool family and tool.</li>
-                <li>Paste the encoded or encrypted message.</li>
-                <li>Select the method originally used to encode it.</li>
-                <li>Enter the same key or compatible settings, if required.</li>
-                <li>Press Decode to obtain the decoded output.</li>
-            </ol>
-
-            <p class="help-note">
-                <strong>Important:</strong> CodePhantom++ does not automatically
-                identify every encoding or cipher. Choose the correct method
-                and settings to get the expected result.
-            </p>
-        </section>
-
-        <!-- ENCODING -->
-
-        <section class="settings-card help-card" id="encoding">
-            <h2>2. How Encoding Works</h2>
-
-            <p>
-                Encoding transforms a message into another representation.
-                Some methods change the characters, some convert the message
-                into a different data format, and some use a key or numerical
-                settings.
-            </p>
-
-            <h3>Example: Base64</h3>
-            <p>
-                Original message:
-                <code>Hello</code>
-            </p>
-            <p>
-                Base64 result:
-                <code>SGVsbG8=</code>
-            </p>
-
-            <h3>Example: Caesar cipher</h3>
-            <p>
-                Original message:
-                <code>ABC</code>
-            </p>
-            <p>
-                With a shift of 3:
-                <code>DEF</code>
-            </p>
-
-            <h3>Tips for encoding</h3>
-            <ul>
-                <li>Choose a method before processing your message.</li>
-                <li>Keep a record of the method and settings you used.</li>
-                <li>For keyed methods, save the key somewhere safe.</li>
-                <li>Check whether the method preserves spaces, punctuation,
-                    and letter case.</li>
-                <li>Some classical ciphers are lossy or have limited
-                    character support.</li>
-            </ul>
-        </section>
-
-        <!-- DECODING -->
-
-        <section class="settings-card help-card" id="decoding">
-            <h2>3. How Decoding Works</h2>
-
-            <p>
-                Decoding reverses an encoding or cipher operation when
-                the correct method and settings are supplied.
-            </p>
-
-            <h3>Before decoding, check these details</h3>
-            <ul>
-                <li><strong>Method:</strong> Is the selected format correct?</li>
-                <li><strong>Key:</strong> Does the method require a key?</li>
-                <li><strong>Numbers:</strong> Does the original method use
-                    a shift, rail count, or other numerical setting?</li>
-                <li><strong>Formatting:</strong> Are spaces and separators
-                    still present where required?</li>
-                <li><strong>Character support:</strong> Does the method
-                    support the characters in your message?</li>
-            </ul>
-
-            <p class="help-note">
-                If the output looks incorrect, do not assume that the
-                original message is corrupted. First verify the method,
-                key, settings, and input format.
-            </p>
-        </section>
-
-        <!-- ALL METHODS -->
-
-        <section class="settings-card help-card" id="methods">
-            <h2>4. Tool Families and Core Methods</h2>
-
-            <p>
-                The workbench groups tools by purpose. Classic ciphers,
-                computer and web encodings, visual codes, steganography,
-                and location formats are available from the Encode or Decode
-                landing page. The descriptions below cover the original
-                core text methods.
-            </p>
-
-            <div class="method-list">
-
-                <article class="method-item">
-                    <h3>1. Morse Code</h3>
+        <div class="help-content">
+            <section class="help-section" id="quick-start">
+                <span class="pill">QUICK START</span>
+                <h2>Choose the right tool</h2>
+                <div class="step-grid">
+                    <article class="step-card">
+                        <strong>1 · Encode</strong>
+                        <p>Turn plain text into a cipher, web encoding, visual code, hidden-data carrier, or location format.</p>
+                    </article>
+                    <article class="step-card">
+                        <strong>2 · Decode</strong>
+                        <p>Reverse a text format or upload a QR image, hidden image, or WAV file to extract its result.</p>
+                    </article>
+                    <article class="step-card">
+                        <strong>3 · Encrypt</strong>
+                        <p>Create a protected payload using the shared friend passcode or a private passkey.</p>
+                    </article>
+                    <article class="step-card">
+                        <strong>4 · Decrypt</strong>
+                        <p>Paste a payload and use the same security layer and passkey that created it.</p>
+                    </article>
+                </div>
+                <div class="help-callout">
+                    <strong>Important distinction</strong>
                     <p>
-                        Represents supported letters and numbers using
-                        dots and dashes.
+                        Encode and Decode are transformations. They are not
+                        confidential encryption. Use the separate Encrypt and
+                        Decrypt tools for protected messages.
                     </p>
-                    <p><strong>Example:</strong> <code>SOS</code> becomes
-                        <code>... --- ...</code>.</p>
-                    <p><strong>Check:</strong> Keep the spaces between
-                        encoded characters.</p>
-                </article>
+                </div>
+            </section>
 
-                <article class="method-item">
-                    <h3>2. Binary UTF-8</h3>
+            <section class="help-section" id="encode">
+                <span class="pill">ENCODE WORKFLOW</span>
+                <h2>How to encode</h2>
+                <ol>
+                    <li>Open <strong>Encode</strong> from the sidebar or home page.</li>
+                    <li>Choose one of five families: Classic Ciphers, Computer &amp; Web, Visual Codes, Steganography, or Geo.</li>
+                    <li>Select the exact tool you want.</li>
+                    <li>Enter text, coordinates, or a carrier file as required.</li>
+                    <li>Fill in key, shift, rail count, affine values, or column count if shown.</li>
+                    <li>Press the Encode button and copy or save the result.</li>
+                </ol>
+                <h3>Text tools</h3>
+                <p>
+                    Text encoders accept plain text. Some ciphers support only
+                    Latin letters, digits, or a limited alphabet. If a character
+                    is unsupported, the tool shows an error instead of silently
+                    changing it.
+                </p>
+                <h3>Visual tools</h3>
+                <p>
+                    QR, Data Matrix, Aztec, and barcode tools generate an image.
+                    Use <strong>Copy image</strong> or <strong>Save image</strong>.
+                    SVG QR codes are converted to PNG when copied.
+                </p>
+                <h3>Steganography tools</h3>
+                <p>
+                    Image LSB and audio LSB require a carrier file plus hidden text.
+                    PNG Metadata stores text in PNG metadata. Larger hidden
+                    messages require larger carriers.
+                </p>
+            </section>
+
+            <section class="help-section" id="decode">
+                <span class="pill">DECODE WORKFLOW</span>
+                <h2>How to decode</h2>
+                <ol>
+                    <li>Open <strong>Decode</strong>.</li>
+                    <li>Choose the original tool family and tool.</li>
+                    <li>For text formats, paste the complete encoded result.</li>
+                    <li>For visual codes, upload a QR/barcode image.</li>
+                    <li>For steganography, upload the carrier image or WAV file.</li>
+                    <li>Use the same key or settings used during encoding.</li>
+                </ol>
+                <div class="help-callout">
+                    <strong>No hidden-message field is needed for file decode</strong>
                     <p>
-                        Converts the message's UTF-8 bytes into groups
-                        of binary digits.
+                        Upload the file and CodePhantom++ extracts the result.
+                        You should never be asked to guess the hidden message.
                     </p>
-                    <p><strong>Example:</strong> <code>A</code> becomes
-                        <code>01000001</code>.</p>
-                    <p><strong>Check:</strong> Preserve complete byte
-                        groups and their order.</p>
-                </article>
+                </div>
+                <h3>Decode output</h3>
+                <p>
+                    Text results appear in a copyable result panel. File decode
+                    returns the detected text or hidden message. If no code or
+                    hidden payload is found, the tool explains what to check.
+                </p>
+            </section>
 
-                <article class="method-item">
-                    <h3>3. Base64</h3>
+            <section class="help-section" id="encrypt">
+                <span class="pill">PRIVATE MESSAGE SECURITY</span>
+                <h2>Encrypt and Decrypt</h2>
+                <p>
+                    Encrypt/Decrypt are separate from Encode/Decode. They use
+                    Fernet encryption, PBKDF2HMAC, SHA-256, and a random salt.
+                </p>
+                <h3>Layer 1 — Friend access</h3>
+                <p>
+                    Enter the shared friend passcode from the friend-login page.
+                    This passcode is read from the Render <code>APP_PASSCODE</code>
+                    environment variable. It is not stored in source code.
+                </p>
+                <h3>Layer 2 — Private passkey</h3>
+                <p>
+                    Choose <strong>Private</strong>, enter or generate a private
+                    passkey, and share it only with the intended recipient.
+                    The passkey is never saved by CodePhantom++.
+                </p>
+                <h3>Encrypt steps</h3>
+                <ol>
+                    <li>Open Encrypt and pass the friend login.</li>
+                    <li>Select Friends or Private.</li>
+                    <li>Enter the message and required passkey.</li>
+                    <li>Copy the generated encrypted payload.</li>
+                </ol>
+                <h3>Decrypt steps</h3>
+                <ol>
+                    <li>Open Decrypt and pass the friend login.</li>
+                    <li>Select the same layer used for encryption.</li>
+                    <li>Paste the complete payload.</li>
+                    <li>Enter the same passkey and decrypt.</li>
+                </ol>
+            </section>
+
+            <section class="help-section" id="tool-reference">
+                <span class="pill">COMPLETE TOOL REFERENCE</span>
+                <h2>Every Encode and Decode tool</h2>
+                <p>
+                    Each card explains what the tool does, the input it expects,
+                    and the setting needed for a reversible result.
+                </p>
+
+                {% for group_id, group in groups.items() %}
+                <article class="tool-family">
+                    <h3>{{ group.title }}</h3>
+                    <p>{{ group.description }}</p>
+                    <div class="tool-reference">
+                        {% for section in group.sections %}
+                            {% for tool_mode, tool_name in section.tools %}
+                            {% set guide = tool_guides.get(tool_mode, ('Transforms text using this format.', 'Text', 'As shown')) %}
+                            <article class="tool-guide">
+                                <h4>{{ tool_name }}</h4>
+                                <p>{{ guide[0] }}</p>
+                                <p><span class="guide-label">Input</span> {{ guide[1] }}</p>
+                                <p><span class="guide-label">Setting</span> {{ guide[2] }}</p>
+                            </article>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </article>
+                {% endfor %}
+            </section>
+
+            <section class="help-section" id="settings">
+                <span class="pill">TOOL SETTINGS</span>
+                <h2>Settings that affect decoding</h2>
+                <div class="help-table-wrap">
+                    <table class="help-table">
+                        <thead>
+                            <tr><th>Setting</th><th>Used by</th><th>Rule</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Key</td><td>Vigenère, Beaufort, XOR, RC4, AES-GCM</td><td>Use the exact original key or passphrase.</td></tr>
+                            <tr><td>Shift</td><td>Caesar</td><td>Use the same shift number for decoding.</td></tr>
+                            <tr><td>Rail count</td><td>Rail Fence</td><td>Use the original rail count.</td></tr>
+                            <tr><td>A and B</td><td>Affine</td><td>A must be coprime with 26.</td></tr>
+                            <tr><td>Columns</td><td>Scytale</td><td>Use the original column count.</td></tr>
+                            <tr><td>Carrier file</td><td>Visual and steganography decode</td><td>Upload the original generated or carrier file.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="help-section" id="security">
+                <span class="pill">SECURITY AND PRIVACY</span>
+                <h2>What to keep private</h2>
+                <ul>
+                    <li>Do not enter passwords, private keys, financial details, or confidential messages into Encode/Decode.</li>
+                    <li>Classical ciphers and web encodings are easy to reverse.</li>
+                    <li>Never put <code>APP_PASSCODE</code>, <code>APP_SECRET_KEY</code>, or Firebase service-account JSON in source code.</li>
+                    <li>Keep <code>APP_PASSCODE</code> and <code>APP_SECRET_KEY</code> in Render Environment.</li>
+                    <li>Private Layer 2 passkeys are generated in the tool and must be shared directly with the intended recipient.</li>
+                    <li>CodePhantom++ does not store messages or passkeys in a database or logs.</li>
+                </ul>
+                <div class="help-callout">
+                    <strong>Google login</strong>
                     <p>
-                        Represents bytes using a set of 64 characters.
-                        It is commonly used to transport data as text.
+                        Any verified Google account can use the normal hub.
+                        Only configured admin emails receive the Admin panel.
                     </p>
-                    <p><strong>Example:</strong> <code>Hello</code> becomes
-                        <code>SGVsbG8=</code>.</p>
-                    <p><strong>Check:</strong> Avoid missing or altered
-                        characters.</p>
-                </article>
+                </div>
+            </section>
 
-                <article class="method-item">
-                    <h3>4. Hexadecimal</h3>
-                    <p>
-                        Represents data using hexadecimal digits
-                        from 0–9 and A–F.
-                    </p>
-                    <p><strong>Example:</strong> The ASCII byte for
-                        <code>A</code> is <code>41</code>.</p>
-                    <p><strong>Check:</strong> Follow the exact byte
-                        grouping expected by the decoder.</p>
-                </article>
+            <section class="help-section" id="troubleshooting">
+                <span class="pill">TROUBLESHOOTING</span>
+                <h2>Common problems</h2>
+                <h3>The decoded text is wrong</h3>
+                <p>Confirm the exact tool, key, shift, rail count, columns, and input formatting.</p>
+                <h3>A visual decode finds no code</h3>
+                <p>Use a clear, upright image with a visible quiet zone. Try a higher-resolution image.</p>
+                <h3>Steganography decode finds no hidden message</h3>
+                <p>Confirm the exact carrier method. A JPEG image may lose LSB data; use the original PNG output.</p>
+                <h3>Encrypt/Decrypt fails</h3>
+                <p>Use the same Layer 1/2 selection and exact passkey. The complete payload must be copied unchanged.</p>
+                <h3>Admin panel is hidden</h3>
+                <p>Only configured admin Google emails receive the Admin link. Sign out and sign in with an admin account.</p>
+            </section>
 
-                <article class="method-item">
-                    <h3>5. Caesar Cipher</h3>
-                    <p>
-                        Shifts letters through the alphabet by a chosen
-                        number of positions.
-                    </p>
-                    <p><strong>Example:</strong> <code>ABC</code> with
-                        shift 3 becomes <code>DEF</code>.</p>
-                    <p><strong>Setting:</strong> Shift value.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>6. ROT13</h3>
-                    <p>
-                        Substitutes each Latin letter with the letter
-                        13 positions away.
-                    </p>
-                    <p><strong>Example:</strong> <code>HELLO</code>
-                        becomes <code>URYYB</code>.</p>
-                    <p><strong>Check:</strong> ROT13 reverses itself
-                        when applied a second time.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>7. ASCII / Unicode Code Points</h3>
-                    <p>
-                        Represents characters as their numerical
-                        code points.
-                    </p>
-                    <p><strong>Example:</strong> <code>A</code> has
-                        Unicode code point <code>65</code>.</p>
-                    <p><strong>Check:</strong> Follow the decoder's
-                        expected number separator.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>8. URL Encoding</h3>
-                    <p>
-                        Escapes characters so text can be represented
-                        safely within a URL component.
-                    </p>
-                    <p><strong>Example:</strong> A space may appear as
-                        <code>%20</code>.</p>
-                    <p><strong>Check:</strong> Percent escapes must be
-                        complete and valid.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>9. HTML Entities</h3>
-                    <p>
-                        Represents certain characters using HTML
-                        character references.
-                    </p>
-                    <p><strong>Example:</strong> <code>&amp;</code>
-                        may be represented as <code>&amp;amp;</code>
-                        in HTML source.</p>
-                    <p><strong>Check:</strong> The number of encoding
-                        and decoding passes matters.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>10. Vigenère Cipher</h3>
-                    <p>
-                        Uses a repeating alphabetic key to determine
-                        letter shifts.
-                    </p>
-                    <p><strong>Example:</strong> <code>DOG</code>
-                        with key <code>KEY</code> becomes
-                        <code>NSE</code>.</p>
-                    <p><strong>Setting:</strong> The correct key.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>11. Bacon's Cipher</h3>
-                    <p>
-                        Encodes letters using groups of five symbols,
-                        traditionally A and B.
-                    </p>
-                    <p><strong>Example:</strong> The letter A is
-                        commonly represented as <code>AAAAA</code>.</p>
-                    <p><strong>Check:</strong> Use the expected group
-                        separators. Some alphabet variants merge
-                        I/J and U/V, which can lose information.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>12. NATO Phonetic Alphabet</h3>
-                    <p>
-                        Represents letters with spoken words such as
-                        Alpha, Bravo, and Charlie.
-                    </p>
-                    <p><strong>Example:</strong> <code>ABC</code> becomes
-                        <code>Alpha Bravo Charlie</code>.</p>
-                    <p><strong>Check:</strong> Words and separators must
-                        match the decoder's expected format.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>13. Atbash</h3>
-                    <p>
-                        Reverses the alphabet, mapping A to Z, B to Y,
-                        and so on.
-                    </p>
-                    <p><strong>Example:</strong> <code>ABC</code>
-                        becomes <code>ZYX</code>.</p>
-                    <p><strong>Check:</strong> Atbash is self-inverse.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>14. A1Z26</h3>
-                    <p>
-                        Represents letters as numbers from 1 to 26.
-                    </p>
-                    <p><strong>Example:</strong> <code>ABC</code>
-                        becomes <code>1 2 3</code>.</p>
-                    <p><strong>Check:</strong> Number separators are
-                        important for correct decoding.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>15. Rail Fence Cipher</h3>
-                    <p>
-                        Writes text in a zigzag pattern across a
-                        chosen number of rails, then reads the rows.
-                    </p>
-                    <p><strong>Setting:</strong> Number of rails.</p>
-                    <p><strong>Check:</strong> Use the same rail count
-                        when decoding.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>16. Affine Cipher</h3>
-                    <p>
-                        Uses a mathematical transformation to
-                        substitute letters in the alphabet.
-                    </p>
-                    <p><strong>Settings:</strong> Multiplication value
-                        <code>a</code> and offset <code>b</code>.</p>
-                    <p><strong>Check:</strong> The value of
-                        <code>a</code> must be invertible modulo 26.
-                        For this alphabet, <code>a</code> and 26 must
-                        be coprime.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>17. Keyboard Shift</h3>
-                    <p>
-                        Replaces characters with neighboring characters
-                        on the configured keyboard rows.
-                    </p>
-                    <p><strong>Setting:</strong> Direction of the shift.</p>
-                    <p><strong>Check:</strong> Use the same keyboard
-                        layout and the corresponding reverse direction
-                        for decoding.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>18. Tap Code</h3>
-                    <p>
-                        Represents letters using coordinates in a
-                        traditional 5-by-5 grid tapped as two counts.
-                    </p>
-                    <p><strong>Check:</strong> Grid conventions and
-                        letter-merging rules can vary.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>19. Scytale Cipher</h3>
-                    <p>
-                        Rearranges characters according to a
-                        column-based transposition pattern.
-                    </p>
-                    <p><strong>Setting:</strong> Number of columns.</p>
-                    <p><strong>Check:</strong> Use the same column
-                        count and preserve all characters.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>20. Beaufort Cipher</h3>
-                    <p>
-                        A keyed substitution cipher related to
-                        Vigenère, using a different letter calculation.
-                    </p>
-                    <p><strong>Setting:</strong> The correct key.</p>
-                    <p><strong>Check:</strong> Beaufort is reciprocal
-                        under the same key and alphabet convention.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>21. Reverse Text</h3>
-                    <p>
-                        Reverses the order of characters in a message.
-                    </p>
-                    <p><strong>Example:</strong> <code>HELLO</code>
-                        becomes <code>OLLEH</code>.</p>
-                    <p><strong>Check:</strong> This is a simple
-                        transformation, not secure encryption.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>22. Base32</h3>
-                    <p>
-                        Represents bytes using a Base32 alphabet,
-                        often containing letters A–Z and digits 2–7.
-                    </p>
-                    <p><strong>Check:</strong> Preserve the encoded
-                        data and any required padding.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>23. Base85</h3>
-                    <p>
-                        Represents binary data using a larger
-                        printable-character alphabet than Base64.
-                    </p>
-                    <p><strong>Check:</strong> Use the same Base85
-                        variant for encoding and decoding.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>24. Quoted-Printable</h3>
-                    <p>
-                        Represents bytes using printable characters
-                        and escape sequences such as <code>=XX</code>.
-                    </p>
-                    <p><strong>Check:</strong> Preserve escape sequences
-                        and any line formatting required by the input.</p>
-                </article>
-
-                <article class="method-item">
-                    <h3>25. ROT47</h3>
-                    <p>
-                        Rotates printable ASCII characters through
-                        a range of 94 characters.
-                    </p>
-                    <p><strong>Example:</strong> <code>ABC</code>
-                        becomes <code>PQR</code>.</p>
-                    <p><strong>Check:</strong> ROT47 is self-inverse
-                        for supported characters.</p>
-                </article>
-
-            </div>
-        </section>
-
-        <!-- SETTINGS -->
-
-        <section class="settings-card help-card" id="settings-guide">
-            <h2>5. Understanding the Settings</h2>
-
-            <div class="help-table-wrap">
-                <table class="help-table">
-                    <thead>
-                        <tr>
-                            <th>Setting</th>
-                            <th>Used by</th>
-                            <th>What to do</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Key</td>
-                            <td>Vigenère, Beaufort</td>
-                            <td>Enter the same key used during encoding.</td>
-                        </tr>
-                        <tr>
-                            <td>Shift</td>
-                            <td>Caesar</td>
-                            <td>Use the same shift amount.</td>
-                        </tr>
-                        <tr>
-                            <td>Rails</td>
-                            <td>Rail Fence</td>
-                            <td>Use the original number of rails.</td>
-                        </tr>
-                        <tr>
-                            <td>A and B</td>
-                            <td>Affine</td>
-                            <td>Use the original valid parameter values.</td>
-                        </tr>
-                        <tr>
-                            <td>Direction</td>
-                            <td>Keyboard Shift</td>
-                            <td>Use the direction corresponding to the original shift and its reverse for decoding.</td>
-                        </tr>
-                        <tr>
-                            <td>Columns</td>
-                            <td>Scytale</td>
-                            <td>Use the same column count.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <p>
-                CodePhantom++ supplies default numerical values for some
-                settings. A default is not necessarily the value used
-                to create a message you received.
-            </p>
-
-            <p class="help-note">
-                If a keyed or parameter-based method produces unexpected
-                output, check the original settings before trying to
-                change the message itself.
-            </p>
-        </section>
-
-        <!-- TROUBLESHOOTING -->
-
-        <section class="settings-card help-card" id="troubleshooting">
-            <h2>6. Common Problems and Solutions</h2>
-
-            <h3>The decoded result is incorrect</h3>
-            <ul>
-                <li>Confirm that you selected the original method.</li>
-                <li>Verify the key, shift, rails, columns, or other settings.</li>
-                <li>Check whether the method changes letter case or
-                    handles punctuation differently.</li>
-                <li>Make sure separators have not been removed.</li>
-            </ul>
-
-            <h3>Invalid Base64, Base32, or Base85 input</h3>
-            <ul>
-                <li>Check for missing or extra characters.</li>
-                <li>Make sure the input uses the expected encoding variant.</li>
-                <li>Copy the complete encoded result, including required
-                    padding where applicable.</li>
-            </ul>
-
-            <h3>Binary decoding fails</h3>
-            <ul>
-                <li>Use only the expected binary digits.</li>
-                <li>For byte-oriented binary, check that each byte has
-                    eight bits.</li>
-                <li>Preserve byte order and any expected separators.</li>
-            </ul>
-
-            <h3>Vigenère or Beaufort gives the wrong output</h3>
-            <ul>
-                <li>Confirm the spelling of the key.</li>
-                <li>Check whether the implementation expects alphabetic
-                    key characters.</li>
-                <li>Use the same key and compatible alphabet convention
-                    during decoding.</li>
-            </ul>
-
-            <h3>Affine decoding fails</h3>
-            <ul>
-                <li>Check that the multiplication value is valid.</li>
-                <li>For the standard 26-letter alphabet, the value of
-                    <code>a</code> must be coprime with 26.</li>
-                <li>Use the same <code>a</code> and <code>b</code>
-                    values used during encoding.</li>
-            </ul>
-
-            <h3>Morse, NATO, A1Z26, or Tap Code is ambiguous</h3>
-            <ul>
-                <li>Restore spaces or delimiters between encoded units.</li>
-                <li>Follow the format expected by CodePhantom++'s decoder.</li>
-                <li>Remember that some codes use special conventions for
-                    spaces or merged letters.</li>
-            </ul>
-
-            <h3>The output is empty</h3>
-            <ul>
-                <li>Check whether the input message was empty.</li>
-                <li>Check whether the selected method permits an empty
-                    result for that input.</li>
-                <li>Verify that the form was submitted with the correct
-                    action and method.</li>
-            </ul>
-
-            <h3>Still stuck?</h3>
-            <p>
-                Open the
-                <a href="{{ url_for('feedback') }}">Feedback page</a>
-                and report the issue. Include the method, the settings
-                used, and a short example that does not contain private
-                information.
-            </p>
-        </section>
-
-        <!-- SECURITY -->
-
-        <section class="settings-card help-card" id="security">
-            <h2>7. Security and Privacy</h2>
-
-            <p>
-                CodePhantom++ is an educational tool for exploring text
-                transformations, data encodings, and classical ciphers.
-            </p>
-
-            <ul>
-                <li><strong>Encoding is not encryption.</strong> Base64,
-                    hexadecimal, binary, URL encoding, and similar formats
-                    do not protect a secret by themselves.</li>
-                <li><strong>Classical ciphers are not modern security.</strong>
-                    Caesar, Atbash, Rail Fence, and similar methods are
-                    useful for learning, but should not be used to protect
-                    sensitive information.</li>
-                <li><strong>Keys matter.</strong> Key-based methods need
-                    compatible keys and settings to decode correctly.</li>
-                <li><strong>A successful result does not prove security.</strong>
-                    Readable output only shows that a transformation
-                    produced a result.</li>
-                <li><strong>Avoid sharing sensitive data.</strong> Do not
-                    submit passwords, private keys, financial information,
-                    or confidential messages to a learning tool.</li>
-            </ul>
-
-            <h3>Two-layer encrypted messaging</h3>
-            <p>
-                The Encrypt and Decrypt tools use a friend-access passcode
-                and an optional private passkey. The friend passcode blocks
-                outsiders from opening the tools. The private passkey adds
-                a second layer for messages intended only for a specific
-                recipient.
-            </p>
-            <ul>
-                <li>Set <code>APP_PASSCODE</code> in the Render environment.
-                    Never put it in source code or commit it to Git.</li>
-                <li>Set <code>APP_SECRET_KEY</code> in the Render environment
-                    for signed login sessions.</li>
-                <li>Generate a private passkey from the Encrypt tool and
-                    share it only with the intended recipient.</li>
-                <li>CodePhantom++ does not save messages or passkeys in a
-                    database or application logs.</li>
-            </ul>
-
-            <h3>Google login and admin access</h3>
-            <p>
-                A verified Google account can open the main hub immediately.
-                Configured admin accounts receive the Admin panel without
-                submitting a normal-user approval request.
-            </p>
-            <ul>
-                <li>Set <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> on Render
-                    to the Firebase Admin service-account JSON.</li>
-                <li>Do not commit the service-account JSON to Git.</li>
-                <li>Set <code>APP_ADMIN_EMAILS</code> only if you need to
-                    change the configured admin account list.</li>
-                <li>Deploy <code>firestore.rules</code> from Firebase Console
-                    or with the Firebase CLI.</li>
-            </ul>
-        </section>
-
-        <!-- FAQ -->
-
-        <section class="settings-card help-card" id="faq">
-            <h2>8. Frequently Asked Questions</h2>
-
-            <h3>Can CodePhantom++ automatically detect a message's format?</h3>
-            <p>
-                Do not rely on automatic detection. Select the method
-                you believe was used and verify the result.
-            </p>
-
-            <h3>Can every method handle emojis and all Unicode characters?</h3>
-            <p>
-                No. Character support depends on the method and its
-                implementation. Byte-oriented encodings can represent
-                Unicode text when the correct character encoding is used,
-                while classical alphabet ciphers often support a much
-                smaller character set.
-            </p>
-
-            <h3>Why do some decoded letters differ from the original?</h3>
-            <p>
-                Some methods use merged letters or restricted alphabets.
-                If a method maps multiple original characters to the same
-                encoded representation, the original distinction may
-                not be recoverable.
-            </p>
-
-            <h3>Is CodePhantom++ a secure encryption service?</h3>
-            <p>
-                The standard Encode and Decode tools are not secure
-                encryption. The separate Encrypt and Decrypt tools use
-                Fernet with PBKDF2HMAC and a random salt, but you should
-                still protect the environment passcode and private passkey.
-            </p>
-
-            <h3>Where can I report a bug or suggest a feature?</h3>
-            <p>
-                Visit the
-                <a href="{{ url_for('feedback') }}">Feedback page</a>
-                to submit your comments.
-            </p>
-        </section>
-
-        <footer class="help-card">
-            <h2>Keep Exploring</h2>
-            <p>
-                Try different methods, compare their outputs, and learn
-                how each transformation works. Always keep track of the
-                method and settings so you can reproduce your results.
-            </p>
-
-            <p>
-                <a href="{{ url_for('home', page='encode') }}">Go to Encode</a>
-                &nbsp;|&nbsp;
-                <a href="{{ url_for('home', page='decode') }}">Go to Decode</a>
-                &nbsp;|&nbsp;
-                <a href="{{ url_for('settings') }}">Settings</a>
-                &nbsp;|&nbsp;
-                <a href="{{ url_for('feedback') }}">Feedback</a>
-            </p>
-
-            <p><small>CodePhantom++ — Explore codes, one message at a time.</small></p>
-        </footer>
-
-    </main>
+            <footer class="help-section">
+                <h2>Keep exploring</h2>
+                <p>
+                    Use Settings to personalize appearance. Use Help to confirm
+                    the expected input and settings before processing a message.
+                </p>
+                <a class="primary-button" href="{{ url_for('settings') }}">Open Settings</a>
+            </footer>
+        </div>
+    </div>
+</main>
 </body>
 </html>
-```

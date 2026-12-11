@@ -1225,6 +1225,36 @@ footer span {
     border-radius: 10px;
 }
 
+body.env-sketchbook {
+    background-image:
+        linear-gradient(rgba(var(--accent-rgb), .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--accent-rgb), .07) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+body.env-code-studio {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+body.env-blueprint {
+    background-image:
+        linear-gradient(rgba(var(--accent-rgb), .10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--accent-rgb), .10) 1px, transparent 1px);
+    background-size: 26px 26px;
+}
+
+body.env-mystery-files .tool-card,
+body.env-mystery-files .category-card,
+body.env-mystery-files .feature-card {
+    border-style: dashed;
+}
+
+body.env-star-map {
+    background-image:
+        radial-gradient(rgba(var(--accent-rgb), .20) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+
 /* Authentication and encryption tools */
 
 .auth-page {

@@ -17,7 +17,15 @@ from flask import (
 from engine.catalog import GROUPS, TOOLS
 from engine.decode import decode
 from engine.encode import encode
-from engine import crypto, extra, firebase_auth, geo, media, steganography
+from engine import (
+    crypto,
+    extra,
+    firebase_auth,
+    geo,
+    media,
+    steganography,
+    tool_guides,
+)
 
 
 app = Flask(__name__)
@@ -343,12 +351,22 @@ def home():
 
 @app.route("/settings")
 def settings():
-    return render_template("settings.html")
+    return render_template(
+        "settings.html",
+        is_admin=bool(session.get("admin_uid")),
+        is_authenticated=bool(
+            session.get("approved_uid") or session.get("admin_uid")
+        ),
+    )
 
 
 @app.route("/help")
 def help_page():
-    return render_template("help.html")
+    return render_template(
+        "help.html",
+        groups=GROUPS,
+        tool_guides=tool_guides.TOOL_GUIDES,
+    )
 
 
 @app.route("/feedback")
