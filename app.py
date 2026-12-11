@@ -362,7 +362,17 @@ def api_auth_verify():
             }
         )
     except ValueError as error:
-        return jsonify({"error": str(error)}), 400
+        code = getattr(error, "firebase_error_code", "UNKNOWN")
+        app.logger.warning(
+            "Firebase ID-token verification failed: code=%s",
+            code,
+        )
+        return jsonify(
+            {
+                "error": str(error),
+                "firebaseErrorCode": code,
+            }
+        ), 400
     except Exception:
         app.logger.exception("Firebase authentication verification failed.")
         return jsonify({"error": "Authentication service unavailable."}), 503
@@ -389,7 +399,17 @@ def api_auth_request():
 
         return jsonify({"status": status, "email": identity["email"]})
     except ValueError as error:
-        return jsonify({"error": str(error)}), 400
+        code = getattr(error, "firebase_error_code", "UNKNOWN")
+        app.logger.warning(
+            "Firebase approval-token verification failed: code=%s",
+            code,
+        )
+        return jsonify(
+            {
+                "error": str(error),
+                "firebaseErrorCode": code,
+            }
+        ), 400
     except Exception:
         app.logger.exception("Firebase approval request failed.")
         return jsonify({"error": "Approval service unavailable."}), 503

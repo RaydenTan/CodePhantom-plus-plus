@@ -48,19 +48,34 @@ def get_firebase_app():
             service_account = json.loads(service_account_json)
             credential = credentials.Certificate(service_account)
         except (json.JSONDecodeError, ValueError) as error:
-            raise ValueError(
+            service_account_error = ValueError(
                 "FIREBASE_SERVICE_ACCOUNT_JSON is invalid."
-            ) from error
+            )
+            service_account_error.firebase_error_code = (
+                "FIREBASE_SERVICE_ACCOUNT_INVALID"
+            )
+            raise service_account_error from error
     else:
         credentials_path = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
         if credentials_path:
-            credential = credentials.Certificate(credentials_path)
+            try:
+                credential = credentials.Certificate(credentials_path)
+            except (OSError, ValueError) as error:
+                credential_error = ValueError(
+                    "GOOGLE_APPLICATION_CREDENTIALS is invalid."
+                )
+                credential_error.firebase_error_code = (
+                    "FIREBASE_CREDENTIAL_FILE_INVALID"
+                )
+                raise credential_error from error
 
     if credential is None:
-        raise ValueError(
+        error = ValueError(
             "Set FIREBASE_SERVICE_ACCOUNT_JSON or "
             "GOOGLE_APPLICATION_CREDENTIALS on Render."
         )
+        error.firebase_error_code = "FIREBASE_SERVICE_ACCOUNT_MISSING"
+        raise error
 
     return firebase_admin.initialize_app(
         credential,
@@ -75,7 +90,17 @@ def verify_id_token(token):
     try:
         decoded = auth.verify_id_token(token, app=get_firebase_app())
     except Exception as error:
-        raise ValueError("The Firebase login session is invalid or expired.") from error
+        code = getattr(error, "code", None)
+        if not code:
+            code = getattr(error, "firebase_error_code", None)
+        if not code:
+            code = error.__class__.__name__
+
+        verification_error = ValueError(
+            "The Firebase login session is invalid or expired."
+        )
+        verification_error.firebase_error_code = str(code)
+        raise verification_error from error
 
     if not decoded.get("email_verified"):
         raise ValueError("A verified Google email is required.")

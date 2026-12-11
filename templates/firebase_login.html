@@ -97,7 +97,16 @@ async function apiRequest(url, idToken, body = {}) {
         body: JSON.stringify({idToken, ...body})
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Request failed.");
+    if (!response.ok) {
+        console.error(
+            "[Firebase] Backend verification failed",
+            data.firebaseErrorCode || "UNKNOWN",
+            data.error || "Request failed."
+        );
+        const error = new Error(data.error || "Request failed.");
+        error.code = data.firebaseErrorCode || "UNKNOWN";
+        throw error;
+    }
     return data;
 }
 
@@ -131,6 +140,11 @@ async function checkApproval(user) {
         nameForm.hidden = false;
         showStatus("Your Google account is verified. Submit your IC name.");
     } catch (error) {
+        console.error(
+            "[Firebase] Approval check failed",
+            error.code || "UNKNOWN",
+            error
+        );
         showStatus(error.message, true);
         loginButton.hidden = false;
     }
@@ -141,6 +155,11 @@ loginButton.addEventListener("click", async () => {
     try {
         await auth.signInWithPopup(provider);
     } catch (error) {
+        console.error(
+            "[Firebase] signInWithPopup failed",
+            error.code || "UNKNOWN",
+            error
+        );
         showStatus(error.message, true);
     }
 });
@@ -169,6 +188,11 @@ nameForm.addEventListener("submit", async event => {
             showStatus("");
         }
     } catch (error) {
+        console.error(
+            "[Firebase] Approval request failed",
+            error.code || "UNKNOWN",
+            error
+        );
         showStatus(error.message, true);
         submitButton.disabled = false;
     }
