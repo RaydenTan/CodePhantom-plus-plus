@@ -89,6 +89,15 @@ function showStatus(message, isError = false) {
     statusElement.className = "auth-status " + (isError ? "error" : "");
 }
 
+async function refreshCsrfToken() {
+    const response = await fetch("/api/auth/csrf", {
+        headers: {"Accept": "application/json"}
+    });
+    if (!response.ok) throw new Error("Unable to refresh security token.");
+    const data = await response.json();
+    csrfToken = data.csrfToken;
+}
+
 async function apiRequest(url, idToken, body = {}) {
     const response = await fetch(url, {
         method: "POST",
@@ -111,14 +120,6 @@ async function apiRequest(url, idToken, body = {}) {
         throw error;
     }
 
-    async function refreshCsrfToken() {
-        const response = await fetch("/api/auth/csrf", {
-            headers: {"Accept": "application/json"}
-        });
-        if (!response.ok) throw new Error("Unable to refresh security token.");
-        const data = await response.json();
-        csrfToken = data.csrfToken;
-    }
     return data;
 }
 
