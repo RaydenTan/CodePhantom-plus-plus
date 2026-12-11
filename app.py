@@ -24,6 +24,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("APP_SECRET_KEY") or secrets.token_hex(32)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_EXPIRES"] = None
+app.config["PERMANENT_SESSION_LIFETIME"] = 0
 app.config["SESSION_COOKIE_SECURE"] = (
     os.environ.get("FORCE_HTTPS_COOKIES", "").lower() == "true"
 )
@@ -317,6 +319,7 @@ def home():
         latitude=latitude,
         longitude=longitude,
         is_admin=bool(session.get("admin_uid")),
+        firebase_config=FIREBASE_CONFIG,
     )
 
 
@@ -352,10 +355,7 @@ def firebase_login():
 
 @app.route("/logout")
 def firebase_logout():
-    session.pop("approved_uid", None)
-    session.pop("approved_email", None)
-    session.pop("admin_uid", None)
-    session.pop("admin_email", None)
+    session.clear()
     return redirect(url_for("firebase_login"))
 
 

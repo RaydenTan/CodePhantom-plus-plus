@@ -71,6 +71,9 @@ const csrfToken = {{ csrf_token | tojson }};
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const provider = new firebase.auth.GoogleAuthProvider();
+auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(error => {
+    console.error("[Firebase] Session persistence failed", error.code, error);
+});
 
 const loginButton = document.getElementById("google-login");
 const nameForm = document.getElementById("name-form");

@@ -21,6 +21,10 @@
         <button id="admin-login" class="primary-button" type="button">
             Continue with Google
         </button>
+        <button id="admin-logout" class="secondary-button" type="button"
+                hidden>
+            Log out
+        </button>
 
         <div id="admin-tools" hidden>
             <section class="admin-section">
@@ -50,8 +54,12 @@ const csrfToken = {{ csrf_token | tojson }};
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const provider = new firebase.auth.GoogleAuthProvider();
+auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(error => {
+    console.error("[Firebase Admin] Session persistence failed", error.code, error);
+});
 
 const loginButton = document.getElementById("admin-login");
+const logoutButton = document.getElementById("admin-logout");
 const adminTools = document.getElementById("admin-tools");
 const statusElement = document.getElementById("admin-status");
 const allowedNamesElement = document.getElementById("allowed-names");
@@ -188,6 +196,15 @@ loginButton.addEventListener("click", async () => {
     }
 });
 
+logoutButton.addEventListener("click", async () => {
+    try {
+        await auth.signOut();
+    } catch (error) {
+        console.error("[Firebase Admin] signOut failed", error.code, error);
+    }
+    window.location.href = "/logout";
+});
+
 document.getElementById("allowed-name-form").addEventListener("submit", async event => {
     event.preventDefault();
     const input = document.getElementById("allowed-name");
@@ -207,6 +224,7 @@ document.getElementById("allowed-name-form").addEventListener("submit", async ev
 auth.onAuthStateChanged(async user => {
     if (!user) {
         loginButton.hidden = false;
+        logoutButton.hidden = true;
         adminTools.hidden = true;
         showStatus("");
         return;
@@ -214,6 +232,7 @@ auth.onAuthStateChanged(async user => {
 
     currentUser = user;
     loginButton.hidden = false;
+    logoutButton.hidden = false;
     showStatus("Verifying admin account...");
 
     try {
@@ -240,6 +259,7 @@ auth.onAuthStateChanged(async user => {
         }
 
         loginButton.hidden = true;
+        logoutButton.hidden = false;
         adminTools.hidden = false;
         await loadAdminData();
     } catch (error) {
@@ -250,6 +270,7 @@ auth.onAuthStateChanged(async user => {
         );
         showStatus(error.message, true);
         loginButton.hidden = false;
+        logoutButton.hidden = false;
         adminTools.hidden = true;
     }
 });

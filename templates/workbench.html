@@ -6,6 +6,8 @@
     <title>CodePhantom++ | Decode the Unknown</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 </head>
 <body data-submitted="{{ 'yes' if request.method == 'POST' else 'no' }}">
 <div class="app-shell" id="app-shell">
@@ -59,6 +61,10 @@
             </a>
             <a href="{{ url_for('feedback') }}" class="nav-link">
                 <span class="nav-icon">💬</span> Feedback
+            </a>
+            <a href="{{ url_for('firebase_logout') }}" id="logout-button"
+               class="nav-link">
+                <span class="nav-icon">↪</span> Log out
             </a>
             <div class="status"><span></span> Development build</div>
             <p class="sidebar-version">CodePhantom++ v2</p>
@@ -330,6 +336,23 @@
 </div>
 
 <script>
+const firebaseConfig = {{ firebase_config | tojson }};
+firebase.initializeApp(firebaseConfig);
+const firebaseAuth = firebase.auth();
+
+const logoutButton = document.getElementById("logout-button");
+if (logoutButton) {
+    logoutButton.addEventListener("click", async event => {
+        event.preventEventDefault();
+        try {
+            await firebaseAuth.signOut();
+        } catch (error) {
+            console.error("[Firebase] signOut failed", error.code, error);
+        }
+        window.location.href = logoutButton.href;
+    });
+}
+
 const body = document.body;
 const appShell = document.getElementById("app-shell");
 const sidebarToggle = document.getElementById("sidebar-toggle");
