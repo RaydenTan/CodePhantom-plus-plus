@@ -112,7 +112,12 @@ def require_csrf(view):
         if not submitted or not expected or not hmac.compare_digest(
             submitted, expected
         ):
-            return jsonify({"error": "Invalid or expired security token."}), 403
+            return jsonify(
+                {
+                    "error": "Invalid or expired security token.",
+                    "firebaseErrorCode": "INVALID_OR_EXPIRED_CSRF",
+                }
+            ), 403
         return view(*args, **kwargs)
 
     return wrapped
@@ -356,7 +361,9 @@ def firebase_login():
 @app.route("/logout")
 def firebase_logout():
     session.clear()
-    return redirect(url_for("firebase_login"))
+    response = redirect(url_for("firebase_login"))
+    response.delete_cookie("session")
+    return response
 
 
 @app.route("/api/auth/verify", methods=["POST"])
@@ -411,6 +418,11 @@ def api_auth_verify():
     except Exception:
         app.logger.exception("Firebase authentication verification failed.")
         return jsonify({"error": "Authentication service unavailable."}), 503
+
+
+@app.route("/api/auth/csrf", methods=["GET"])
+def api_auth_csrf():
+    return jsonify({"csrfToken": get_csrf_token()})
 
 
 @app.route("/api/auth/request", methods=["POST"])

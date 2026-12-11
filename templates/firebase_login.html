@@ -67,7 +67,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 const firebaseConfig = {{ firebase_config | tojson }};
-const csrfToken = {{ csrf_token | tojson }};
+let csrfToken = {{ csrf_token | tojson }};
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const provider = new firebase.auth.GoogleAuthProvider();
@@ -110,6 +110,15 @@ async function apiRequest(url, idToken, body = {}) {
         error.code = data.firebaseErrorCode || "UNKNOWN";
         throw error;
     }
+
+    async function refreshCsrfToken() {
+        const response = await fetch("/api/auth/csrf", {
+            headers: {"Accept": "application/json"}
+        });
+        if (!response.ok) throw new Error("Unable to refresh security token.");
+        const data = await response.json();
+        csrfToken = data.csrfToken;
+    }
     return data;
 }
 
@@ -148,6 +157,15 @@ async function checkApproval(user) {
             error.code || "UNKNOWN",
             error
         );
+        if (error.code === "INVALID_OR_EXPIRED_CSRF") {
+            try {
+                await refreshCsrfToken();
+                return checkApproval(user);
+            } catch (refreshError) {
+                showStatus(refreshError.message, true);
+                return;
+            }
+        }
         showStatus(error.message, true);
         loginButton.hidden = false;
     }
