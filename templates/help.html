@@ -773,6 +773,24 @@
                 <li>CodePhantom++ does not save messages or passkeys in a
                     database or application logs.</li>
             </ul>
+
+            <h3>Google approval login</h3>
+            <p>
+                The main hub is available only to Google accounts that have
+                been approved in Firestore. An account with no approval
+                document can submit its full IC name. A matching allowed name
+                receives immediate approval; otherwise the request remains
+                pending for an admin.
+            </p>
+            <ul>
+                <li>Set <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> on Render
+                    to the Firebase Admin service-account JSON.</li>
+                <li>Do not commit the service-account JSON to Git.</li>
+                <li>Set <code>APP_ADMIN_EMAILS</code> only if you need to
+                    change the configured admin account list.</li>
+                <li>Deploy <code>firestore.rules</code> from Firebase Console
+                    or with the Firebase CLI.</li>
+            </ul>
         </section>
 
         <!-- FAQ -->

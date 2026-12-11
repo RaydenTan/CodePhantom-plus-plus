@@ -17,7 +17,7 @@ from flask import (
 from engine.catalog import GROUPS, TOOLS
 from engine.decode import decode
 from engine.encode import encode
-from engine import crypto, extra, geo, media, steganography
+from engine import crypto, extra, firebase_auth, geo, media, steganography
 
 
 app = Flask(__name__)
@@ -27,6 +27,37 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = (
     os.environ.get("FORCE_HTTPS_COOKIES", "").lower() == "true"
 )
+
+FIREBASE_CONFIG = {
+    "apiKey": os.environ.get(
+        "FIREBASE_API_KEY",
+        "AIzaSyAqqJcFZKvErF3aSTjlsPGLRWBFA5Wz_x0",
+    ),
+    "authDomain": os.environ.get(
+        "FIREBASE_AUTH_DOMAIN",
+        "codephantom-plus-plus.firebaseapp.com",
+    ),
+    "projectId": os.environ.get(
+        "FIREBASE_PROJECT_ID",
+        "codephantom-plus-plus",
+    ),
+    "storageBucket": os.environ.get(
+        "FIREBASE_STORAGE_BUCKET",
+        "codephantom-plus-plus.firebasestorage.app",
+    ),
+    "messagingSenderId": os.environ.get(
+        "FIREBASE_MESSAGING_SENDER_ID",
+        "325019456731",
+    ),
+    "appId": os.environ.get(
+        "FIREBASE_APP_ID",
+        "1:325019456731:web:b7315056869551d94428fe",
+    ),
+    "measurementId": os.environ.get(
+        "FIREBASE_MEASUREMENT_ID",
+        "G-P8CKDQTQHF",
+    ),
+}
 
 GOOGLE_FORM_URL = (
     "https://docs.google.com/forms/d/e/"
@@ -44,6 +75,50 @@ def friend_login_required(view):
         return view(*args, **kwargs)
 
     return wrapped
+
+
+def approved_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not session.get("approved_uid"):
+            return redirect(url_for("firebase_login"))
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def require_csrf(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if request.method == "GET":
+            return view(*args, **kwargs)
+
+        submitted = request.headers.get("X-CSRF-Token", "")
+        expected = session.get("csrf_token", "")
+        if not submitted or not expected or not hmac.compare_digest(
+            submitted, expected
+        ):
+            return jsonify({"error": "Invalid or expired security token."}), 403
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def get_csrf_token():
+    token = session.get("csrf_token")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["csrf_token"] = token
+    return token
+
+
+def require_admin_token():
+    data = request.get_json(silent=True) or {}
+    token = data.get("idToken", "")
+    identity = firebase_auth.verify_id_token(token)
+    if identity["email"] not in firebase_auth.get_admin_emails():
+        raise ValueError("This account is not an admin.")
+    return identity
 
 
 def safe_next_path(value):
@@ -120,6 +195,7 @@ def process_request(action, group, mode, options):
 
 
 @app.route("/", methods=["GET", "POST"])
+@approved_required
 def home():
     result = ""
     error = ""
@@ -243,6 +319,168 @@ def feedback():
     )
 
 
+@app.route("/login")
+def firebase_login():
+    if session.get("approved_uid"):
+        return redirect(url_for("home", page="home"))
+
+    return render_template(
+        "firebase_login.html",
+        firebase_config=FIREBASE_CONFIG,
+        csrf_token=get_csrf_token(),
+    )
+
+
+@app.route("/logout")
+def firebase_logout():
+    session.pop("approved_uid", None)
+    session.pop("approved_email", None)
+    return redirect(url_for("firebase_login"))
+
+
+@app.route("/api/auth/verify", methods=["POST"])
+@require_csrf
+def api_auth_verify():
+    data = request.get_json(silent=True) or {}
+    try:
+        identity = firebase_auth.verify_id_token(data.get("idToken", ""))
+        user = firebase_auth.get_user_status(identity["uid"])
+        status = user.get("status") if user else "no_document"
+
+        if status == "approved":
+            session["approved_uid"] = identity["uid"]
+            session["approved_email"] = identity["email"]
+        else:
+            session.pop("approved_uid", None)
+            session.pop("approved_email", None)
+
+        return jsonify(
+            {
+                "status": status,
+                "email": identity["email"],
+                "fullName": user.get("fullName", "") if user else "",
+            }
+        )
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception:
+        app.logger.exception("Firebase authentication verification failed.")
+        return jsonify({"error": "Authentication service unavailable."}), 503
+
+
+@app.route("/api/auth/request", methods=["POST"])
+@require_csrf
+def api_auth_request():
+    data = request.get_json(silent=True) or {}
+    try:
+        identity = firebase_auth.verify_id_token(data.get("idToken", ""))
+        status = firebase_auth.request_user_status(
+            identity["uid"],
+            identity["email"],
+            data.get("fullName", ""),
+        )
+
+        if status == "approved":
+            session["approved_uid"] = identity["uid"]
+            session["approved_email"] = identity["email"]
+        else:
+            session.pop("approved_uid", None)
+            session.pop("approved_email", None)
+
+        return jsonify({"status": status, "email": identity["email"]})
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception:
+        app.logger.exception("Firebase approval request failed.")
+        return jsonify({"error": "Approval service unavailable."}), 503
+
+
+@app.route("/admin")
+def admin_page():
+    return render_template(
+        "admin.html",
+        firebase_config=FIREBASE_CONFIG,
+        csrf_token=get_csrf_token(),
+    )
+
+
+@app.route("/api/admin/status", methods=["POST"])
+@require_csrf
+def api_admin_status():
+    try:
+        identity = require_admin_token()
+        return jsonify({"admin": True, "email": identity["email"]})
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 403
+    except Exception:
+        app.logger.exception("Admin verification failed.")
+        return jsonify({"error": "Admin service unavailable."}), 503
+
+
+@app.route("/api/admin/allowed-names", methods=["GET", "POST"])
+@require_csrf
+def api_admin_allowed_names():
+    try:
+        require_admin_token()
+        if request.method == "GET":
+            return jsonify(
+                {"names": firebase_auth.get_allowed_names_with_originals()}
+            )
+
+        data = request.get_json(silent=True) or {}
+        action = data.get("action")
+        name = data.get("name", "")
+        names = firebase_auth.get_allowed_names_with_originals()
+
+        if action == "add":
+            names.append(name)
+        elif action == "remove":
+            names = [
+                existing
+                for existing in names
+                if firebase_auth.normalize_ic_name(existing)
+                != firebase_auth.normalize_ic_name(name)
+            ]
+        else:
+            raise ValueError("Choose add or remove.")
+
+        updated = firebase_auth.set_allowed_names(names)
+        return jsonify({"names": updated})
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception:
+        app.logger.exception("Allowed-name administration failed.")
+        return jsonify({"error": "Admin service unavailable."}), 503
+
+
+@app.route("/api/admin/pending-users", methods=["POST"])
+@require_csrf
+def api_admin_pending_users():
+    try:
+        require_admin_token()
+        return jsonify({"users": firebase_auth.list_pending_users()})
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 403
+    except Exception:
+        app.logger.exception("Pending-user administration failed.")
+        return jsonify({"error": "Admin service unavailable."}), 503
+
+
+@app.route("/api/admin/users/<uid>/status", methods=["POST"])
+@require_csrf
+def api_admin_user_status(uid):
+    try:
+        require_admin_token()
+        data = request.get_json(silent=True) or {}
+        firebase_auth.set_user_status(uid, data.get("status", ""))
+        return jsonify({"status": data.get("status")})
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception:
+        app.logger.exception("User-status administration failed.")
+        return jsonify({"error": "Admin service unavailable."}), 503
+
+
 @app.route("/friend-login", methods=["GET", "POST"])
 def friend_login():
     error = ""
@@ -281,6 +519,7 @@ def friend_logout():
 
 
 @app.route("/encrypt", methods=["GET", "POST"])
+@approved_required
 @friend_login_required
 def encrypt_route():
     result = ""
@@ -310,6 +549,7 @@ def encrypt_route():
 
 
 @app.route("/decrypt", methods=["GET", "POST"])
+@approved_required
 @friend_login_required
 def decrypt_route():
     result = ""
@@ -339,6 +579,7 @@ def decrypt_route():
 
 
 @app.route("/generate-private-passkey", methods=["POST"])
+@approved_required
 @friend_login_required
 def generate_private_passkey():
     return jsonify({"passkey": crypto.generate_private_passkey()})

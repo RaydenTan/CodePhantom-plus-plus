@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Approval Panel | CodePhantom++</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="admin-page">
+    <section class="admin-card">
+        <a class="brand auth-brand" href="{{ url_for('home', page='home') }}">
+            <span>Code<span class="brand-accent">Phantom++</span></span>
+        </a>
+
+        <span class="pill">ADMIN · APPROVAL CONTROL</span>
+        <h1>Approval Admin Panel</h1>
+        <p>Only the configured admin Google accounts can use this panel.</p>
+
+        <div id="admin-status" class="auth-status" aria-live="polite"></div>
+        <button id="admin-login" class="primary-button" type="button">
+            Continue with Google
+        </button>
+
+        <div id="admin-tools" hidden>
+            <section class="admin-section">
+                <h2>Allowed IC Names</h2>
+                <p>Add exact names that should receive immediate approval.</p>
+                <form id="allowed-name-form" class="admin-inline-form">
+                    <input id="allowed-name" type="text"
+                           placeholder="Full name as in IC" required>
+                    <button class="primary-button" type="submit">Add name</button>
+                </form>
+                <div id="allowed-names" class="admin-list"></div>
+            </section>
+
+            <section class="admin-section">
+                <h2>Pending Users</h2>
+                <div id="pending-users" class="admin-list"></div>
+            </section>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {{ firebase_config | tojson }};
+const csrfToken = {{ csrf_token | tojson }};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const provider = new firebase.auth.GoogleAuthProvider();
+
+const loginButton = document.getElementById("admin-login");
+const adminTools = document.getElementById("admin-tools");
+const statusElement = document.getElementById("admin-status");
+const allowedNamesElement = document.getElementById("allowed-names");
+const pendingUsersElement = document.getElementById("pending-users");
+let currentUser = null;
+
+function showStatus(message, isError = false) {
+    statusElement.textContent = message;
+    statusElement.className = "auth-status " + (isError ? "error" : "");
+}
+
+async function apiRequest(url, body = {}) {
+    const idToken = await currentUser.getIdToken(true);
+    const response = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify({idToken, ...body})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Request failed.");
+    return data;
+}
+
+async function loadAdminData() {
+    showStatus("Loading approval data...");
+    const names = await apiRequest("/api/admin/allowed-names", {});
+    const pending = await apiRequest("/api/admin/pending-users", {});
+    renderAllowedNames(names.names);
+    renderPendingUsers(pending.users);
+    showStatus("Admin access verified.");
+}
+
+function renderAllowedNames(names) {
+    allowedNamesElement.innerHTML = "";
+    if (!names.length) {
+        allowedNamesElement.innerHTML = "<p class=\"muted\">No allowed names yet.</p>";
+        return;
+    }
+
+    names.forEach(name => {
+        const row = document.createElement("div");
+        row.className = "admin-row";
+        row.innerHTML = "<span></span><button type=\"button\">Remove</button>";
+        row.querySelector("span").textContent = name;
+        row.querySelector("button").addEventListener("click", async () => {
+            try {
+                const data = await apiRequest(
+                    "/api/admin/allowed-names",
+                    {action: "remove", name}
+                );
+                renderAllowedNames(data.names);
+            } catch (error) {
+                showStatus(error.message, true);
+            }
+        });
+        allowedNamesElement.appendChild(row);
+    });
+}
+
+function renderPendingUsers(users) {
+    pendingUsersElement.innerHTML = "";
+    if (!users.length) {
+        pendingUsersElement.innerHTML = "<p class=\"muted\">No pending users.</p>";
+        return;
+    }
+
+    users.forEach(user => {
+        const row = document.createElement("div");
+        row.className = "admin-user";
+        row.innerHTML =
+            "<div><strong></strong><span></span><small></small></div>" +
+            "<div class=\"admin-user-actions\">" +
+            "<button type=\"button\" data-status=\"approved\">Approve</button>" +
+            "<button type=\"button\" data-status=\"rejected\">Reject</button>" +
+            "</div>";
+        row.querySelector("strong").textContent = user.fullName;
+        row.querySelector("span").textContent = user.email;
+        row.querySelector("small").textContent = "Normalized: " + user.normalizedName;
+
+        row.querySelectorAll("button").forEach(button => {
+            button.addEventListener("click", async () => {
+                try {
+                    await apiRequest(
+                        "/api/admin/users/" + encodeURIComponent(user.uid) + "/status",
+                        {status: button.dataset.status}
+                    );
+                    await loadAdminData();
+                } catch (error) {
+                    showStatus(error.message, true);
+                }
+            });
+        });
+        pendingUsersElement.appendChild(row);
+    });
+}
+
+loginButton.addEventListener("click", async () => {
+    try {
+        await auth.signInWithPopup(provider);
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+});
+
+document.getElementById("allowed-name-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const input = document.getElementById("allowed-name");
+
+    try {
+        const data = await apiRequest(
+            "/api/admin/allowed-names",
+            {action: "add", name: input.value}
+        );
+        input.value = "";
+        renderAllowedNames(data.names);
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+});
+
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        loginButton.hidden = false;
+        adminTools.hidden = true;
+        showStatus("");
+        return;
+    }
+
+    currentUser = user;
+    loginButton.hidden = true;
+    showStatus("Verifying admin account...");
+
+    try {
+        const idToken = await user.getIdToken(true);
+        const response = await fetch("/api/admin/status", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "X-CSRF-Token": csrfToken
+            },
+            body: JSON.stringify({idToken})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Admin access denied.");
+
+        adminTools.hidden = false;
+        await loadAdminData();
+    } catch (error) {
+        showStatus(error.message, true);
+        loginButton.hidden = false;
+        adminTools.hidden = true;
+    }
+});
+</script>
+</body>
+</html>

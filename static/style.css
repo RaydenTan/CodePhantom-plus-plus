@@ -1309,6 +1309,145 @@ footer span {
     display: none;
 }
 
+.firebase-auth-card {
+    max-width: 620px;
+}
+
+.google-login-button {
+    width: 100%;
+    margin-top: 22px;
+}
+
+.auth-status {
+    min-height: 24px;
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.auth-status.error {
+    color: var(--danger);
+}
+
+.auth-form[hidden],
+.security-note[hidden],
+.error-panel[hidden],
+#admin-tools[hidden] {
+    display: none;
+}
+
+.admin-page {
+    min-height: 100vh;
+    padding: clamp(20px, 4vw, 48px);
+}
+
+.admin-card {
+    width: min(100%, 980px);
+    margin: 0 auto;
+    padding: clamp(22px, 4vw, 38px);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+}
+
+.admin-card h1 {
+    margin: 14px 0 6px;
+}
+
+.admin-card > p {
+    color: var(--muted);
+}
+
+.admin-section {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.admin-section h2 {
+    margin: 0 0 6px;
+}
+
+.admin-section > p {
+    margin: 0 0 16px;
+    color: var(--muted);
+}
+
+.admin-inline-form {
+    display: flex;
+    gap: 10px;
+}
+
+.admin-inline-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+}
+
+.admin-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.admin-row,
+.admin-user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 15px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.admin-row button,
+.admin-user-actions button {
+    padding: 9px 12px;
+    background: var(--panel-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+}
+
+.admin-user > div:first-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-user span,
+.admin-user small {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.admin-user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 600px) {
+    .admin-inline-form,
+    .admin-row,
+    .admin-user {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-inline-form button,
+    .admin-user-actions button {
+        width: 100%;
+    }
+}
+
 .decode-file-note {
     margin: 4px 0 0;
     padding: 12px 14px;

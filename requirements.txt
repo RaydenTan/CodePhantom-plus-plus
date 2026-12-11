@@ -7,3 +7,4 @@ pystrich
 opencv-python-headless
 zxing-cpp
 cryptography
+firebase-admin

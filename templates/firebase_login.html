@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approved Login | CodePhantom++</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="auth-page">
+    <section class="auth-card firebase-auth-card">
+        <a class="brand auth-brand" href="{{ url_for('home', page='home') }}">
+            <span>Code<span class="brand-accent">Phantom++</span></span>
+        </a>
+
+        <span class="pill">GOOGLE APPROVAL LOGIN</span>
+        <h1>Sign in with Google</h1>
+        <p>
+            Only approved Google accounts can open the main hub.
+            Your Google email is verified before any approval request is sent.
+        </p>
+
+        <div id="auth-status" class="auth-status" aria-live="polite"></div>
+
+        <button id="google-login" class="primary-button google-login-button"
+                type="button">
+            Continue with Google
+        </button>
+
+        <form id="name-form" class="auth-form" hidden>
+            <label for="verified-email">VERIFIED GOOGLE EMAIL</label>
+            <input id="verified-email" type="email" readonly>
+
+            <label for="full-name">FULL NAME (AS IN IC)</label>
+            <input id="full-name" name="fullName" type="text"
+                   autocomplete="name" required>
+
+            <button class="primary-button" type="submit">
+                Submit approval request →
+            </button>
+        </form>
+
+        <div id="pending-message" class="security-note" hidden>
+            <strong>Request sent</strong>
+            <p>
+                Wait for admin to approve it (longest up to 1 week).
+            </p>
+        </div>
+
+        <div id="rejected-message" class="error-panel" hidden>
+            <strong>Request not approved</strong>
+            <p>Your request was rejected. Contact one of the admins.</p>
+        </div>
+
+        <div class="security-note">
+            <strong>Approval privacy</strong>
+            <p>
+                CodePhantom++ stores only your verified Google email,
+                submitted IC name, and approval status. It does not store
+                private message passkeys or user messages.
+            </p>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {{ firebase_config | tojson }};
+const csrfToken = {{ csrf_token | tojson }};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const provider = new firebase.auth.GoogleAuthProvider();
+
+const loginButton = document.getElementById("google-login");
+const nameForm = document.getElementById("name-form");
+const verifiedEmail = document.getElementById("verified-email");
+const fullNameInput = document.getElementById("full-name");
+const statusElement = document.getElementById("auth-status");
+const pendingMessage = document.getElementById("pending-message");
+const rejectedMessage = document.getElementById("rejected-message");
+let currentUser = null;
+
+function showStatus(message, isError = false) {
+    statusElement.textContent = message;
+    statusElement.className = "auth-status " + (isError ? "error" : "");
+}
+
+async function apiRequest(url, idToken, body = {}) {
+    const response = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify({idToken, ...body})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Request failed.");
+    return data;
+}
+
+async function checkApproval(user) {
+    currentUser = user;
+    loginButton.hidden = true;
+    showStatus("Checking approval...");
+
+    try {
+        const idToken = await user.getIdToken(true);
+        const data = await apiRequest("/api/auth/verify", idToken);
+
+        if (data.status === "approved") {
+            window.location.href = "/";
+            return;
+        }
+
+        if (data.status === "pending") {
+            pendingMessage.hidden = false;
+            showStatus("");
+            return;
+        }
+
+        if (data.status === "rejected") {
+            rejectedMessage.hidden = false;
+            showStatus("");
+            return;
+        }
+
+        verifiedEmail.value = data.email;
+        nameForm.hidden = false;
+        showStatus("Your Google account is verified. Submit your IC name.");
+    } catch (error) {
+        showStatus(error.message, true);
+        loginButton.hidden = false;
+    }
+}
+
+loginButton.addEventListener("click", async () => {
+    showStatus("Opening Google sign-in...");
+    try {
+        await auth.signInWithPopup(provider);
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+});
+
+nameForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentUser) return;
+
+    const submitButton = nameForm.querySelector("button[type='submit']");
+    submitButton.disabled = true;
+    showStatus("Submitting approval request...");
+
+    try {
+        const idToken = await currentUser.getIdToken(true);
+        const data = await apiRequest(
+            "/api/auth/request",
+            idToken,
+            {fullName: fullNameInput.value}
+        );
+
+        nameForm.hidden = true;
+        if (data.status === "approved") {
+            window.location.href = "/";
+        } else {
+            pendingMessage.hidden = false;
+            showStatus("");
+        }
+    } catch (error) {
+        showStatus(error.message, true);
+        submitButton.disabled = false;
+    }
+});
+
+auth.onAuthStateChanged(user => {
+    if (user) {
+        checkApproval(user);
+    } else {
+        loginButton.hidden = false;
+        showStatus("");
+    }
+});
+</script>
+</body>
+</html>
