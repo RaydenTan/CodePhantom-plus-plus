@@ -399,21 +399,17 @@ def api_auth_verify():
                 }
             )
 
-        user = firebase_auth.get_user_status(identity["uid"])
-        status = user.get("status") if user else "no_document"
-
-        if status == "approved":
-            session["approved_uid"] = identity["uid"]
-            session["approved_email"] = identity["email"]
-        else:
-            session.pop("approved_uid", None)
-            session.pop("approved_email", None)
+        session["approved_uid"] = identity["uid"]
+        session["approved_email"] = identity["email"]
+        session.pop("admin_uid", None)
+        session.pop("admin_email", None)
 
         return jsonify(
             {
-                "status": status,
+                "status": "approved",
                 "email": identity["email"],
-                "fullName": user.get("fullName", "") if user else "",
+                "fullName": identity["name"],
+                "admin": False,
             }
         )
     except ValueError as error:

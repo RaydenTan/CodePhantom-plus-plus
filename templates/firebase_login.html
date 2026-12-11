@@ -16,8 +16,8 @@
         <span class="pill">GOOGLE APPROVAL LOGIN</span>
         <h1>Sign in with Google</h1>
         <p>
-            Only approved Google accounts can open the main hub.
-            Your Google email is verified before any approval request is sent.
+            Sign in with a verified Google account to open the main hub.
+            Admin accounts receive the Admin panel automatically.
         </p>
 
         <div id="auth-status" class="auth-status" aria-live="polite"></div>
@@ -27,37 +27,11 @@
             Continue with Google
         </button>
 
-        <form id="name-form" class="auth-form" hidden>
-            <label for="verified-email">VERIFIED GOOGLE EMAIL</label>
-            <input id="verified-email" type="email" readonly>
-
-            <label for="full-name">FULL NAME (AS IN IC)</label>
-            <input id="full-name" name="fullName" type="text"
-                   autocomplete="name" required>
-
-            <button class="primary-button" type="submit">
-                Submit approval request →
-            </button>
-        </form>
-
-        <div id="pending-message" class="security-note" hidden>
-            <strong>Request sent</strong>
-            <p>
-                Wait for admin to approve it (longest up to 1 week).
-            </p>
-        </div>
-
-        <div id="rejected-message" class="error-panel" hidden>
-            <strong>Request not approved</strong>
-            <p>Your request was rejected. Contact one of the admins.</p>
-        </div>
-
         <div class="security-note">
             <strong>Approval privacy</strong>
             <p>
-                CodePhantom++ stores only your verified Google email,
-                submitted IC name, and approval status. It does not store
-                private message passkeys or user messages.
+                CodePhantom++ verifies your Google account for the login
+                session. It does not store private message passkeys or user messages.
             </p>
         </div>
     </section>
@@ -76,12 +50,7 @@ auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(error => {
 });
 
 const loginButton = document.getElementById("google-login");
-const nameForm = document.getElementById("name-form");
-const verifiedEmail = document.getElementById("verified-email");
-const fullNameInput = document.getElementById("full-name");
 const statusElement = document.getElementById("auth-status");
-const pendingMessage = document.getElementById("pending-message");
-const rejectedMessage = document.getElementById("rejected-message");
 let currentUser = null;
 
 function showStatus(message, isError = false) {
@@ -126,7 +95,7 @@ async function apiRequest(url, idToken, body = {}) {
 async function checkApproval(user) {
     currentUser = user;
     loginButton.hidden = true;
-    showStatus("Checking approval...");
+    showStatus("Checking Google login...");
 
     try {
         const idToken = await user.getIdToken(true);
@@ -137,21 +106,7 @@ async function checkApproval(user) {
             return;
         }
 
-        if (data.status === "pending") {
-            pendingMessage.hidden = false;
-            showStatus("");
-            return;
-        }
-
-        if (data.status === "rejected") {
-            rejectedMessage.hidden = false;
-            showStatus("");
-            return;
-        }
-
-        verifiedEmail.value = data.email;
-        nameForm.hidden = false;
-        showStatus("Your Google account is verified. Submit your IC name.");
+        showStatus("Your Google account is verified.");
     } catch (error) {
         console.error(
             "[Firebase] Approval check failed",
@@ -183,40 +138,6 @@ loginButton.addEventListener("click", async () => {
             error
         );
         showStatus(error.message, true);
-    }
-});
-
-nameForm.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (!currentUser) return;
-
-    const submitButton = nameForm.querySelector("button[type='submit']");
-    submitButton.disabled = true;
-    showStatus("Submitting approval request...");
-
-    try {
-        const idToken = await currentUser.getIdToken(true);
-        const data = await apiRequest(
-            "/api/auth/request",
-            idToken,
-            {fullName: fullNameInput.value}
-        );
-
-        nameForm.hidden = true;
-        if (data.status === "approved") {
-            window.location.href = "/";
-        } else {
-            pendingMessage.hidden = false;
-            showStatus("");
-        }
-    } catch (error) {
-        console.error(
-            "[Firebase] Approval request failed",
-            error.code || "UNKNOWN",
-            error
-        );
-        showStatus(error.message, true);
-        submitButton.disabled = false;
     }
 });
 
