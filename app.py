@@ -89,7 +89,10 @@ def friend_login_required(view):
 def approved_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
-        if not session.get("approved_uid"):
+        if not (
+            session.get("approved_uid")
+            or session.get("admin_uid")
+        ):
             return redirect(url_for("firebase_login"))
         return view(*args, **kwargs)
 
@@ -313,6 +316,7 @@ def home():
         columns=columns,
         latitude=latitude,
         longitude=longitude,
+        is_admin=bool(session.get("admin_uid")),
     )
 
 
@@ -336,7 +340,7 @@ def feedback():
 
 @app.route("/login")
 def firebase_login():
-    if session.get("approved_uid"):
+    if session.get("approved_uid") or session.get("admin_uid"):
         return redirect(url_for("home", page="home"))
 
     return render_template(
@@ -350,6 +354,8 @@ def firebase_login():
 def firebase_logout():
     session.pop("approved_uid", None)
     session.pop("approved_email", None)
+    session.pop("admin_uid", None)
+    session.pop("admin_email", None)
     return redirect(url_for("firebase_login"))
 
 
@@ -359,6 +365,20 @@ def api_auth_verify():
     data = request.get_json(silent=True) or {}
     try:
         identity = firebase_auth.verify_id_token(data.get("idToken", ""))
+        if identity["email"] in firebase_auth.get_admin_emails():
+            session["admin_uid"] = identity["uid"]
+            session["admin_email"] = identity["email"]
+            session["approved_uid"] = identity["uid"]
+            session["approved_email"] = identity["email"]
+            return jsonify(
+                {
+                    "status": "approved",
+                    "email": identity["email"],
+                    "fullName": identity["name"],
+                    "admin": True,
+                }
+            )
+
         user = firebase_auth.get_user_status(identity["uid"])
         status = user.get("status") if user else "no_document"
 
@@ -444,6 +464,8 @@ def admin_page():
 def api_admin_status():
     try:
         identity = require_admin_token()
+        session["admin_uid"] = identity["uid"]
+        session["admin_email"] = identity["email"]
         return jsonify({"admin": True, "email": identity["email"]})
     except ValueError as error:
         code = getattr(error, "firebase_error_code", "UNKNOWN")
